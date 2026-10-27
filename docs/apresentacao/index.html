@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agenda Fácil — Apresentação comercial</title>
+    <link rel="icon" href="img/logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --black: #0a0a0a;
+        --ink: #171717;
+        --muted: #737373;
+        --line: #e5e5e5;
+        --paper: #fafafa;
+        --white: #ffffff;
+        --violet: #6d28d9;
+        --violet-soft: #ede9fe;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        height: 100%;
+        background: #111;
+        color: var(--ink);
+        font-family: Inter, system-ui, sans-serif;
+        overflow: hidden;
+      }
+
+      .stage {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+      }
+
+      .deck {
+        width: 1920px;
+        height: 1080px;
+        position: relative;
+        background: var(--white);
+        transform-origin: center center;
+        box-shadow: 0 40px 80px rgb(0 0 0 / 45%);
+      }
+
+      .slide {
+        position: absolute;
+        inset: 0;
+        display: none;
+        padding: 72px 88px 88px;
+        background: var(--white);
+        overflow: hidden;
+      }
+
+      .slide.active {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .slide.dark {
+        background: var(--black);
+        color: var(--white);
+      }
+
+      .kicker {
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--violet);
+        margin-bottom: 16px;
+      }
+
+      .slide.dark .kicker {
+        color: #c4b5fd;
+      }
+
+      h1 {
+        font-size: 72px;
+        line-height: 1.05;
+        letter-spacing: -0.04em;
+        font-weight: 800;
+      }
+
+      h2 {
+        font-size: 48px;
+        line-height: 1.12;
+        letter-spacing: -0.03em;
+        font-weight: 800;
+      }
+
+      .lead {
+        font-size: 24px;
+        line-height: 1.45;
+        color: var(--muted);
+        max-width: 820px;
+      }
+
+      .slide.dark .lead {
+        color: #a3a3a3;
+      }
+
+      .row {
+        display: grid;
+        gap: 56px;
+        align-items: center;
+        flex: 1;
+        min-height: 0;
+      }
+
+      .row.split {
+        grid-template-columns: 0.9fr 1.1fr;
+      }
+
+      .row.split-wide {
+        grid-template-columns: 0.72fr 1.28fr;
+      }
+
+      .row.three {
+        grid-template-columns: repeat(3, 1fr);
+        align-items: stretch;
+      }
+
+      .row.compact {
+        flex: 0 0 auto;
+      }
+
+      .row.compact .card {
+        min-height: 320px;
+      }
+
+      .stack {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        min-height: 0;
+        height: 100%;
+      }
+
+      .stack .window {
+        flex: 1;
+        min-height: 0;
+      }
+
+      .row.two {
+        grid-template-columns: 1fr 1fr;
+        align-items: stretch;
+      }
+
+      .window {
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        overflow: hidden;
+        background: var(--paper);
+        box-shadow: 0 28px 70px rgb(15 15 15 / 14%);
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+
+      .window-bar {
+        height: 38px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 16px;
+        background: #f5f5f5;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #d4d4d4;
+      }
+
+      .dot.r {
+        background: #ff5f57;
+      }
+      .dot.y {
+        background: #febc2e;
+      }
+      .dot.g {
+        background: #28c840;
+      }
+
+      .window-bar span.url {
+        margin-left: 10px;
+        font-size: 12px;
+        color: #a3a3a3;
+        font-weight: 500;
+      }
+
+      .window img {
+        display: block;
+        width: 100%;
+        height: auto;
+        object-fit: cover;
+        object-position: top left;
+      }
+
+      .stack .window img,
+      .slide > .window img {
+        height: 100%;
+      }
+
+      .phone {
+        width: 360px;
+        margin: 0 auto;
+        padding: 14px;
+        background: #111;
+        border-radius: 42px;
+        box-shadow: 0 30px 70px rgb(0 0 0 / 28%);
+      }
+
+      .phone img {
+        display: block;
+        width: 100%;
+        border-radius: 28px;
+        background: #fff;
+      }
+
+      ul.points {
+        list-style: none;
+        margin-top: 28px;
+      }
+
+      ul.points li {
+        display: flex;
+        gap: 14px;
+        font-size: 22px;
+        line-height: 1.35;
+        color: #404040;
+        margin-bottom: 16px;
+      }
+
+      ul.points li::before {
+        content: "";
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--violet);
+        margin-top: 10px;
+        flex-shrink: 0;
+      }
+
+      .card {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 32px;
+      }
+
+      .card h3 {
+        font-size: 24px;
+        font-weight: 700;
+        margin: 12px 0 8px;
+      }
+
+      .card p {
+        font-size: 18px;
+        color: #525252;
+        line-height: 1.45;
+      }
+
+      .icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: var(--violet-soft);
+        color: var(--violet);
+        display: grid;
+        place-items: center;
+        font-size: 22px;
+        font-weight: 700;
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 28px;
+      }
+
+      .chip {
+        padding: 10px 16px;
+        border-radius: 999px;
+        background: #f5f5f5;
+        border: 1px solid var(--line);
+        font-size: 15px;
+        font-weight: 600;
+        color: #404040;
+      }
+
+      .price {
+        text-align: center;
+        max-width: 720px;
+        margin: auto;
+      }
+
+      .price .amount {
+        font-size: 96px;
+        font-weight: 800;
+        letter-spacing: -0.05em;
+        line-height: 1;
+      }
+
+      .price .period {
+        font-size: 24px;
+        color: var(--muted);
+        margin: 8px 0 36px;
+      }
+
+      .includes {
+        text-align: left;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px 32px;
+        font-size: 20px;
+        color: #404040;
+      }
+
+      .includes li {
+        list-style: none;
+        padding-left: 28px;
+        position: relative;
+      }
+
+      .includes li::before {
+        content: "✓";
+        position: absolute;
+        left: 0;
+        color: var(--violet);
+        font-weight: 700;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .brand img {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        background: #fff;
+      }
+
+      .progress {
+        position: absolute;
+        left: 88px;
+        right: 88px;
+        bottom: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 13px;
+        font-weight: 600;
+        color: #a3a3a3;
+        letter-spacing: 0.04em;
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      .progress .nav-hint {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        font-weight: 500;
+      }
+
+      .slide.dark .progress {
+        color: #737373;
+      }
+
+      .bar {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 4px;
+        background: #e5e5e5;
+      }
+
+      .slide.dark .bar {
+        background: #262626;
+      }
+
+      .bar > i {
+        display: block;
+        height: 100%;
+        background: var(--violet);
+        width: 0;
+      }
+
+      .hint {
+        display: none;
+      }
+
+      html.exporting .nav-hint,
+      html.exporting .hint {
+        display: none !important;
+      }
+
+      @media print {
+        html,
+        body {
+          background: #fff;
+          overflow: visible;
+          height: auto;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+
+        .stage {
+          position: static;
+          display: block;
+        }
+
+        .deck {
+          position: static;
+          width: 1920px;
+          height: auto;
+          box-shadow: none;
+          transform: none !important;
+        }
+
+        .slide {
+          position: relative;
+          display: flex !important;
+          width: 1920px;
+          height: 1080px;
+          page-break-after: always;
+          break-after: page;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+
+        .hint,
+        .nav-hint,
+        .bar {
+          display: none !important;
+        }
+
+        @page {
+          size: 13.333in 7.5in;
+          margin: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <div class="deck" id="deck">
+        <!-- 1 Capa -->
+        <section class="slide dark active">
+          <div class="brand">
+            <img src="img/logo.png" alt="Agenda Fácil" />
+            <div>
+              <div style="font-size: 22px; font-weight: 700">Agenda Fácil</div>
+              <div style="font-size: 14px; color: #a3a3a3">Sistema de agendamentos</div>
+            </div>
+          </div>
+          <div style="flex: 1; display: flex; flex-direction: column; justify-content: center">
+            <p class="kicker">Apresentação comercial · 2026</p>
+            <h1 style="max-width: 1400px">
+              A operação da sua empresa,<br />em um só lugar.
+            </h1>
+            <p class="lead" style="margin-top: 28px">
+              Agenda, equipe, clientes e financeiro para barbearias, clínicas,
+              estúdios e prestadores de serviço que vivem de horário marcado.
+            </p>
+          </div>
+        </section>
+
+        <!-- 2 Problema -->
+        <section class="slide">
+          <p class="kicker">O dia a dia hoje</p>
+          <h2>Horário marcado não deveria ser um caos.</h2>
+          <p class="lead" style="margin: 16px 0 36px">
+            Sem um sistema, a operação depende de memória, caderno e mensagens soltas.
+          </p>
+          <div class="row three compact">
+            <article class="card">
+              <div class="icon">1</div>
+              <h3>Agenda espalhada</h3>
+              <p>
+                Caderno, WhatsApp e planilha ao mesmo tempo. Encaixa, esquece, marca em cima
+                e só descobre o conflito quando o cliente chega.
+              </p>
+            </article>
+            <article class="card">
+              <div class="icon">2</div>
+              <h3>Faltas que custam caro</h3>
+              <p>
+                Confirmar um por um no telefone cansa a recepção. Quem não confirma
+                deixa a cadeira vazia — e o faturamento no chão.
+              </p>
+            </article>
+            <article class="card">
+              <div class="icon">3</div>
+              <h3>Dinheiro sem visibilidade</h3>
+              <p>
+                O dono fecha o caixa no feeling. Não sabe o que entrou hoje, o que
+                cada profissional gerou, nem para onde a despesa foi.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <!-- 3 Solução -->
+        <section class="slide">
+          <p class="kicker">A proposta</p>
+          <h2>Um painel para gerir a casa inteira.</h2>
+          <p class="lead" style="margin-top: 16px">
+            O Agenda Fácil concentra o que a empresa precisa para atender, confirmar,
+            fidelizar e faturar — com a cara da sua marca e acesso por computador ou celular.
+          </p>
+          <div class="chips">
+            <span class="chip">Agenda multi-profissional</span>
+            <span class="chip">Confirmação por WhatsApp</span>
+            <span class="chip">Clientes e aniversariantes</span>
+            <span class="chip">Lista de espera</span>
+            <span class="chip">Bloqueios de horário</span>
+            <span class="chip">Financeiro automático</span>
+            <span class="chip">Histórico completo</span>
+            <span class="chip">Multiempresa</span>
+          </div>
+          <div class="window" style="margin-top: 32px; flex: 1; min-height: 0">
+            <div class="window-bar">
+              <i class="dot r"></i><i class="dot y"></i><i class="dot g"></i>
+              <span class="url">Agenda Fácil · Login</span>
+            </div>
+            <img src="img/login.png" alt="Tela de login do Agenda Fácil" />
+          </div>
+        </section>
+
+        <!-- 4 Dashboard -->
+        <section class="slide">
+          <div class="row split-wide">
+            <div>
+              <p class="kicker">Dashboard</p>
+              <h2>Abriu o sistema, entendeu o dia.</h2>
+              <ul class="points">
+                <li>Agendamentos de hoje e pendentes de confirmação</li>
+                <li>Faturamento do dia, já consolidado</li>
+                <li>Fila de espera e tamanho da base de clientes</li>
+                <li>Gráfico dos últimos 7 dias e atalhos para as ações mais usadas</li>
+              </ul>
+            </div>
+            <div class="window">
+              <div class="window-bar">
+                <i class="dot r"></i><i class="dot y"></i><i class="dot g"></i>
+                <span class="url">Painel · Dashboard</span>
+              </div>
+              <img src="img/dashboard.png" alt="Dashboard com indicadores do dia" />
+            </div>
+          </div>
+        </section>
+
+        <!-- 5 Agenda -->
+        <section class="slide">
+          <div class="row split-wide">
+            <div>
+              <p class="kicker">Núcleo do produto</p>
+              <h2>A agenda da equipe, visível de verdade.</h2>
+              <ul class="points">
+                <li>Uma coluna por profissional, com o expediente de cada um</li>
+                <li>Status claro: agendado, confirmado, em atendimento, finalizado ou cancelado</li>
+                <li>Bloqueios de almoço e folga aparecem na grade e impedem conflito</li>
+                <li>Clique no horário livre para marcar ou bloquear na hora</li>
+              </ul>
+            </div>
+            <div class="window">
+              <div class="window-bar">
+                <i class="dot r"></i><i class="dot y"></i><i class="dot g"></i>
+                <span class="url">Painel · Agenda</span>
+              </div>
+              <img src="img/agenda.png" alt="Grade da agenda com vários profissionais" />
+            </div>
+          </div>
+        </section>
+
+        <!-- 6 Novo agendamento -->
+        <section class="slide">
+          <div class="row split">
+            <div>
+              <p class="kicker">Marcar horário</p>
+              <h2>Agendar deixa de ser um formulário eterno.</h2>
+              <ul class="points">
+                <li>Cliente, profissional, serviços, data e horário no mesmo fluxo</li>
+                <li>A duração do serviço define o tamanho do bloco na grade</li>
+                <li>Cadastro rápido de cliente novo, sem sair da tela</li>
+                <li>Desconto e forma de pagamento na finalização do atendimento</li>
+              </ul>
+            </div>
+            <div class="window">
+              <div class="window-bar">
+                <i class="dot r"></i><i class="dot y"></i><i class="dot g"></i>
+                <span class="url">Painel · Novo agendamento</span>
+              </div>
+              <img src="img/novo-agendamento.png" alt="Modal de novo agendamento" />
+            </div>
+          </div>
+        </section>
+
+        <!-- 7 Confirmação -->
+        <section class="slide">
+          <div class="row split">
+            <div>
+              <p class="kicker">Menos falta, menos ligação</p>
+              <h2>O cliente confirma no celular. A agenda atualiza sozinha.</h2>
+              <ul class="points">
+                <li>Link enviado pelo WhatsApp, sem app e sem login</li>
+                <li>O cliente vê data, horário, serviço e profissional</li>
+                <li>Um toque em “Confirmar presença” muda o status na grade</li>
+                <li>A equipe recebe notificação no painel na hora</li>
+              </ul>
+            </div>
+            <div style="display: grid; grid-template-columns: 0.72fr 1.28fr; gap: 28px; align-items: center">
+              <div class="phone">
+                <img src="img/confirmacao-mobile.png" alt="Página pública de confirmação de presença" />
+              </div>
+              <div class="window">
+                <div class="window-bar">
+                  <i class="dot r"></i><i class="dot y"></i><i class="dot g"></i>
+                  <span class="url">Painel · Notificações</span>
+                </div>
+                <img src="img/notificacoes.png" alt="Notificações de presença confirmada" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8 Clientes -->
+        <section class="slide">
+          <div class="row two">
+            <div>
+              <p class="kicker">Relacionamento</p>
+              <h2>A base de clientes vira atendimento melhor — e venda extra.</h2>
+              <ul class="points">
+                <li>Cadastro com telefone, nascimento e observações de preferência</li>
+                <li>Busca rápida e histórico vinculado a cada pessoa</li>
+                <li>Aniversariantes do mês com mensagem pronta no WhatsApp</li>
+                <li>Ideal para reativar quem sumiu e oferecer desconto na data certa</li>
+              </ul>
+            </div>
+            <div class="stack">
+              <div class="window">
+                <div class="window-bar">
+                  <i class="dot r"></i><i class="dot y"></i><i class="dot g"></i>
+                  <span class="url">Painel · Clientes</span>
+                </div>
+                <img src="img/clientes.png" alt="Lista de clientes" />
+              </div>
+              <div class="window">
+                <div class="window-bar">
+                  <i class="dot r"></i><i class="dot y"></i><i class="dot g"></i>
+                  <span class="url">Painel · Aniversariantes</span>
+                </div>
+                <img src="img/aniversariantes.png" alt="Aniversariantes do mês" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9 Equipe e serviços -->
+        <section class="slide">
+          <div class="row two">
+            <div>
+              <p class="kicker">Quem atende e o que vende</p>
+              <h2>Equipe e catálogo no ritmo da casa.</h2>
+              <ul class="points">
+                <li>Cada profissional com expediente, dias e especialidades próprios</li>
+                <li>Serviços com valor, duração e quem está habilitado a fazer</li>
+                <li>A grade da agenda respeita essas regras automaticamente</li>
+                <li>Ordem de exibição na agenda do jeito que a recepção prefere</li>
+              </ul>
+            </div>
+            <div class="stack">
+              <div class="window">
+                <div class="window-bar">
+                  <i class="dot r"></i><i class="dot y"></i><i class="dot g"></i>
+                  <span class="url">Painel · Profissionais</span>
+                </div>
+                <img src="img/profissionais.png" alt="Cadastro de profissionais" />
+              </div>
+              <div class="window">
+                <div class="window-bar">
+                  <i class="dot r"></i><i class="dot y"></i><i class="dot g"></i>
+                  <span class="url">Painel · Serviços</span>
+                </div>
+                <img src="img/servicos.png" alt="Catálogo de serviços" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10 Bloqueios e espera -->
+        <section class="slide">
+          <div class="row two">
+            <div>
+              <p class="kicker">Quando a casa enche — ou para</p>
+              <h2>Não perca o cliente. Não invente horário.</h2>
+              <ul class="points">
+                <li>Bloqueio fixo (almoço toda segunda) ou pontual (consulta, folga)</li>
+                <li>O horário some da grade e ninguém marca em cima</li>
+                <li>Lista de espera com prioridade, serviço e profissional preferido</li>
+                <li>Virou vaga? Converte a fila em agendamento com um clique</li>
+              </ul>
+            </div>
+            <div class="stack">
+              <div class="window">
+                <div class="window-bar">
+                  <i class="dot r"></i><i class="dot y"></i><i class="dot g"></i>
+                  <span class="url">Painel · Bloqueios</span>
+                </div>
+                <img src="img/bloqueios.png" alt="Bloqueios de horário" />
+              </div>
+              <div class="window">
+                <div class="window-bar">
+                  <i class="dot r"></i><i class="dot y"></i><i class="dot g"></i>
+                  <span class="url">Painel · Lista de espera</span>
+                </div>
+                <img src="img/lista-espera.png" alt="Lista de espera" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 11 Financeiro -->
+        <section class="slide">
+          <div class="row split-wide">
+            <div>
+              <p class="kicker">Caixa alinhado à operação</p>
+              <h2>Finalizou o atendimento, o valor já entrou.</h2>
+              <ul class="points">
+                <li>Faturamento do dia, da semana e do mês</li>
+                <li>Gráficos dos últimos 7 dias e dos últimos 6 meses</li>
+                <li>Pix, débito, crédito ou dinheiro registrados no atendimento</li>
+                <li>Despesas manuais e filtro por profissional</li>
+                <li>Histórico completo para auditoria e desempenho da equipe</li>
+              </ul>
+            </div>
+            <div class="stack">
+              <div class="window">
+                <div class="window-bar">
+                  <i class="dot r"></i><i class="dot y"></i><i class="dot g"></i>
+                  <span class="url">Painel · Financeiro</span>
+                </div>
+                <img src="img/financeiro.png" alt="Módulo financeiro" />
+              </div>
+              <div class="window">
+                <div class="window-bar">
+                  <i class="dot r"></i><i class="dot y"></i><i class="dot g"></i>
+                  <span class="url">Painel · Histórico</span>
+                </div>
+                <img src="img/historico.png" alt="Histórico de atendimentos" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 12 Mobile -->
+        <section class="slide">
+          <p class="kicker">Onde a equipe estiver</p>
+          <h2>Cabe na recepção, no celular do dono e no bolso do cliente.</h2>
+          <div class="row" style="grid-template-columns: 1fr 1fr 1fr; margin-top: 28px">
+            <div>
+              <div class="phone">
+                <img src="img/dashboard-mobile.png" alt="Dashboard no celular" />
+              </div>
+              <p style="text-align: center; margin-top: 18px; font-weight: 600">Painel no celular</p>
+            </div>
+            <div>
+              <div class="phone">
+                <img src="img/agenda-mobile.png" alt="Agenda no celular" />
+              </div>
+              <p style="text-align: center; margin-top: 18px; font-weight: 600">Agenda da equipe</p>
+            </div>
+            <div>
+              <div class="phone">
+                <img src="img/confirmacao-mobile.png" alt="Confirmação no celular do cliente" />
+              </div>
+              <p style="text-align: center; margin-top: 18px; font-weight: 600">Confirmação do cliente</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 13 Configurações -->
+        <section class="slide">
+          <div class="row split-wide">
+            <div>
+              <p class="kicker">Sua marca, suas regras</p>
+              <h2>Configura uma vez. A casa inteira obedece.</h2>
+              <ul class="points">
+                <li>Nome, logo, telefone e endereço da empresa</li>
+                <li>Abertura, fechamento e intervalo da grade (15, 30 ou 60 min)</li>
+                <li>Confirmação manual, link no WhatsApp e agendamento no mesmo dia</li>
+                <li>Cada empresa isolada: o sistema já nasce multiempresa</li>
+              </ul>
+            </div>
+            <div class="window">
+              <div class="window-bar">
+                <i class="dot r"></i><i class="dot y"></i><i class="dot g"></i>
+                <span class="url">Painel · Configurações</span>
+              </div>
+              <img src="img/configuracoes.png" alt="Configurações da empresa" />
+            </div>
+          </div>
+        </section>
+
+        <!-- 14 Preço -->
+        <section class="slide">
+          <div class="price">
+            <p class="kicker">Investimento</p>
+            <h2>Acesso completo, sem surpresa no meio do mês.</h2>
+            <div class="amount">R$ 300</div>
+            <div class="period">por ano · todas as funcionalidades incluídas</div>
+            <ul class="includes">
+              <li>Agenda multi-profissional</li>
+              <li>Confirmação por link / WhatsApp</li>
+              <li>Clientes e aniversariantes</li>
+              <li>Lista de espera e bloqueios</li>
+              <li>Financeiro e histórico</li>
+              <li>Uso em computador e celular</li>
+              <li>Configuração da marca</li>
+              <li>Suporte na implantação inicial</li>
+            </ul>
+            <p style="margin-top: 28px; color: var(--muted); font-size: 16px">
+              Pagamento parcelado disponível, sujeito à taxa da maquininha ou do intermediador.
+            </p>
+          </div>
+        </section>
+
+        <!-- 15 CTA -->
+        <section class="slide dark">
+          <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; max-width: 1200px">
+            <p class="kicker">Próximo passo</p>
+            <h1>Vamos colocar a sua agenda no ar.</h1>
+            <p class="lead" style="margin-top: 28px; max-width: 900px">
+              Em uma conversa mostramos o sistema com os seus horários, a sua equipe
+              e o fluxo que a recepção já usa — e deixamos pronto para o primeiro cliente.
+            </p>
+            <div class="chips" style="margin-top: 40px">
+              <span class="chip" style="background: #fff; color: #171717; border: none">Demonstração guiada</span>
+              <span class="chip" style="background: transparent; color: #d4d4d4; border-color: #404040">Implantação acompanhada</span>
+              <span class="chip" style="background: transparent; color: #d4d4d4; border-color: #404040">Suporte inicial incluso</span>
+            </div>
+          </div>
+          <div class="brand" style="margin-top: auto">
+            <img src="img/logo.png" alt="Agenda Fácil" />
+            <div>
+              <div style="font-size: 20px; font-weight: 700">Agenda Fácil</div>
+              <div style="font-size: 14px; color: #a3a3a3">Agendamentos, equipe e clientes em um só lugar.</div>
+            </div>
+          </div>
+        </section>
+
+        <div class="progress">
+          <span>Agenda Fácil</span>
+          <span class="nav-hint">← → navegar · F tela cheia</span>
+        <span id="counter">01 / 15</span>
+        </div>
+        <div class="bar"><i id="bar"></i></div>
+      </div>
+    </div>
+    <p class="hint">← → navegar · F tela cheia · P imprimir / PDF</p>
+    <script>
+      const slides = [...document.querySelectorAll('.slide')]
+      const counter = document.getElementById('counter')
+      const bar = document.getElementById('bar')
+      const deck = document.getElementById('deck')
+      let i = 0
+
+      function go(n) {
+        i = Math.max(0, Math.min(slides.length - 1, n))
+        slides.forEach((s, idx) => s.classList.toggle('active', idx === i))
+        counter.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0')
+        bar.style.width = ((i + 1) / slides.length) * 100 + '%'
+        location.hash = String(i + 1)
+      }
+
+      function fit() {
+        const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080)
+        deck.style.transform = 'scale(' + s + ')'
+      }
+
+      window.addEventListener('resize', fit)
+      window.addEventListener('keydown', (e) => {
+        if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) {
+          e.preventDefault()
+          go(i + 1)
+        }
+        if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) {
+          e.preventDefault()
+          go(i - 1)
+        }
+        if (e.key === 'Home') go(0)
+        if (e.key === 'End') go(slides.length - 1)
+        if (e.key.toLowerCase() === 'f') {
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen()
+          else document.exitFullscreen()
+        }
+      })
+
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('a, button')) return
+        go(e.clientX > window.innerWidth / 2 ? i + 1 : i - 1)
+      })
+
+      const start = Number(location.hash.replace('#', '')) - 1
+      go(Number.isFinite(start) && start >= 0 ? start : 0)
+      fit()
+    </script>
+  </body>
+</html>
