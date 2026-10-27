@@ -20,6 +20,10 @@ interface MovimentacaoApiDto {
   barbeiroId?: string | null
   barbeiroNome?: string | null
   agendamentoId?: string | null
+  ehRepasse?: boolean
+  percentualRepasse?: number | null
+  barbeiroOrigemNome?: string | null
+  percentualDestinatarioNome?: string | null
 }
 
 interface FinanceiroApiResponse {
@@ -42,6 +46,11 @@ function mapMovimentacao(dto: MovimentacaoApiDto, empresaId: string): Movimentac
     barbeiroId: dto.barbeiroId ?? undefined,
     barbeiroNome: dto.barbeiroNome ?? undefined,
     agendamentoId: dto.agendamentoId ?? undefined,
+    ehRepasse: dto.ehRepasse ?? false,
+    percentualRepasse:
+      dto.percentualRepasse == null ? undefined : Number(dto.percentualRepasse),
+    barbeiroOrigemNome: dto.barbeiroOrigemNome ?? undefined,
+    percentualDestinatarioNome: dto.percentualDestinatarioNome ?? undefined,
   }
 }
 

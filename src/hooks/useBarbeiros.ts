@@ -60,6 +60,7 @@ export function useBarbeiros(empresaId: string) {
 
   return {
     barbeiros: filteredBarbeiros,
+    allBarbeiros: barbeiros,
     total: barbeiros.length,
     search,
     setSearch,

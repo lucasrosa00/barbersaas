@@ -10,6 +10,9 @@ interface BarbeiroApiDto {
   horarioInicio: string
   horarioFim: string
   ordemExibicao: number
+  percentual: number
+  percentualDestinatarioId?: string | null
+  percentualDestinatarioNome?: string | null
 }
 
 function mapBarbeiro(dto: BarbeiroApiDto, empresaId: string): Barbeiro {
@@ -23,6 +26,23 @@ function mapBarbeiro(dto: BarbeiroApiDto, empresaId: string): Barbeiro {
     horarioInicio: dto.horarioInicio,
     horarioFim: dto.horarioFim,
     ordemExibicao: dto.ordemExibicao,
+    percentual: Number(dto.percentual ?? 0),
+    percentualDestinatarioId: dto.percentualDestinatarioId ?? undefined,
+    percentualDestinatarioNome: dto.percentualDestinatarioNome ?? undefined,
+  }
+}
+
+function toRequestBody(data: BarbeiroFormData) {
+  return {
+    nome: data.nome,
+    telefone: data.telefone,
+    especialidades: data.especialidades,
+    diasTrabalho: data.diasTrabalho,
+    horarioInicio: data.horarioInicio,
+    horarioFim: data.horarioFim,
+    ordemExibicao: data.ordemExibicao,
+    percentual: data.percentual,
+    percentualDestinatarioId: data.percentualDestinatarioId || null,
   }
 }
 
@@ -35,7 +55,7 @@ export const barbeiroService = {
   async create(empresaId: string, data: BarbeiroFormData): Promise<Barbeiro> {
     const created = await apiClient<BarbeiroApiDto>('/barbeiros', {
       method: 'POST',
-      body: JSON.stringify(data),
+      body: JSON.stringify(toRequestBody(data)),
     })
     return mapBarbeiro(created, empresaId)
   },
@@ -47,7 +67,7 @@ export const barbeiroService = {
   ): Promise<Barbeiro> {
     const updated = await apiClient<BarbeiroApiDto>(`/barbeiros/${id}`, {
       method: 'PUT',
-      body: JSON.stringify(data),
+      body: JSON.stringify(toRequestBody(data)),
     })
     return mapBarbeiro(updated, empresaId)
   },

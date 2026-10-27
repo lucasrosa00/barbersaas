@@ -13,6 +13,51 @@ interface MovimentacoesTableProps {
   onDelete?: (movimentacao: Movimentacao) => void
 }
 
+function formatPercentual(valor: number) {
+  return Number.isInteger(valor) ? String(valor) : valor.toFixed(2).replace('.', ',')
+}
+
+function MovimentacaoDetalhes({ mov }: { mov: Movimentacao }) {
+  const destNome = mov.percentualDestinatarioNome
+  const percentual =
+    mov.percentualRepasse != null ? formatPercentual(mov.percentualRepasse) : null
+
+  return (
+    <>
+      {mov.barbeiroNome && (
+        <p className="text-xs text-neutral-500">{mov.barbeiroNome}</p>
+      )}
+      {mov.ehRepasse && mov.tipo === 'saida' ? (
+        <p className="text-xs text-neutral-500">
+          {[
+            percentual ? `Saída de ${percentual}%` : 'Saída de porcentagem',
+            destNome ? `para ${destNome}` : null,
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        </p>
+      ) : mov.ehRepasse ? (
+        <p className="text-xs text-neutral-500">
+          {[
+            percentual ? `Entrada de ${percentual}%` : 'Entrada de porcentagem',
+            mov.barbeiroOrigemNome ? `de ${mov.barbeiroOrigemNome}` : null,
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        </p>
+      ) : destNome && percentual ? (
+        <p className="text-xs text-neutral-500">
+          {percentual}% destinado a {destNome}
+        </p>
+      ) : (
+        mov.agendamentoId && (
+          <p className="text-xs text-neutral-400">Gerada por agendamento</p>
+        )
+      )}
+    </>
+  )
+}
+
 function DeleteButton({
   movimentacao,
   onDelete,
@@ -68,12 +113,7 @@ export function MovimentacoesTable({
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-medium text-neutral-900">{mov.descricao}</p>
-                {mov.barbeiroNome && (
-                  <p className="text-xs text-neutral-500">{mov.barbeiroNome}</p>
-                )}
-                {mov.agendamentoId && (
-                  <p className="text-xs text-neutral-400">Gerada por agendamento</p>
-                )}
+                <MovimentacaoDetalhes mov={mov} />
               </div>
               <div className="flex shrink-0 items-center gap-1">
                 <span
@@ -131,12 +171,7 @@ export function MovimentacoesTable({
                 </td>
                 <td className="px-4 py-3">
                   <p className="font-medium text-neutral-900">{mov.descricao}</p>
-                  {mov.barbeiroNome && (
-                    <p className="text-xs text-neutral-500">{mov.barbeiroNome}</p>
-                  )}
-                  {mov.agendamentoId && (
-                    <p className="text-xs text-neutral-400">Gerada por agendamento</p>
-                  )}
+                  <MovimentacaoDetalhes mov={mov} />
                 </td>
                 <td className="px-4 py-3">
                   <span

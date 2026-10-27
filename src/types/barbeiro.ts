@@ -10,6 +10,12 @@ export interface Barbeiro {
   horarioInicio: string
   horarioFim: string
   ordemExibicao: number
+  percentual: number
+  percentualDestinatarioId?: string
+  percentualDestinatarioNome?: string
 }
 
-export type BarbeiroFormData = Omit<Barbeiro, 'id' | 'empresaId'>
+export type BarbeiroFormData = Omit<
+  Barbeiro,
+  'id' | 'empresaId' | 'percentualDestinatarioNome'
+>

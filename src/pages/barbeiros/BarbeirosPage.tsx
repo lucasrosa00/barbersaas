@@ -14,6 +14,7 @@ export function BarbeirosPage() {
   const { user } = useAuth()
   const {
     barbeiros,
+    allBarbeiros,
     total,
     search,
     setSearch,
@@ -94,6 +95,7 @@ export function BarbeirosPage() {
         onClose={handleCloseForm}
         onSubmit={handleSubmit}
         barbeiro={editingBarbeiro}
+        profissionais={allBarbeiros}
         totalBarbeiros={total}
       />
 

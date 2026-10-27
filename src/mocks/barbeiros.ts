@@ -11,6 +11,7 @@ export const mockBarbeiros: Barbeiro[] = [
     horarioInicio: '09:00',
     horarioFim: '18:00',
     ordemExibicao: 1,
+    percentual: 0,
   },
   {
     id: 'bar-002',
@@ -22,6 +23,7 @@ export const mockBarbeiros: Barbeiro[] = [
     horarioInicio: '10:00',
     horarioFim: '19:00',
     ordemExibicao: 2,
+    percentual: 0,
   },
   {
     id: 'bar-003',
@@ -33,6 +35,7 @@ export const mockBarbeiros: Barbeiro[] = [
     horarioInicio: '08:00',
     horarioFim: '17:00',
     ordemExibicao: 3,
+    percentual: 0,
   },
   {
     id: 'bar-004',
@@ -44,6 +47,7 @@ export const mockBarbeiros: Barbeiro[] = [
     horarioInicio: '09:00',
     horarioFim: '20:00',
     ordemExibicao: 1,
+    percentual: 0,
   },
   {
     id: 'bar-005',
@@ -55,6 +59,7 @@ export const mockBarbeiros: Barbeiro[] = [
     horarioInicio: '10:00',
     horarioFim: '18:00',
     ordemExibicao: 2,
+    percentual: 0,
   },
   {
     id: 'bar-006',
@@ -66,5 +71,6 @@ export const mockBarbeiros: Barbeiro[] = [
     horarioInicio: '08:30',
     horarioFim: '17:30',
     ordemExibicao: 1,
+    percentual: 0,
   },
 ]

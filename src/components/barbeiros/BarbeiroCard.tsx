@@ -8,6 +8,10 @@ interface BarbeiroCardProps {
   onDelete: (barbeiro: Barbeiro) => void
 }
 
+function formatPercentual(valor: number) {
+  return Number.isInteger(valor) ? String(valor) : valor.toFixed(2).replace('.', ',')
+}
+
 export function BarbeiroCard({ barbeiro, onEdit, onDelete }: BarbeiroCardProps) {
   return (
     <article className="flex flex-col rounded-xl border border-neutral-200 bg-white p-5 transition-colors hover:border-neutral-300">
@@ -40,6 +44,12 @@ export function BarbeiroCard({ barbeiro, onEdit, onDelete }: BarbeiroCardProps) 
       <p className="mt-0.5 text-xs text-neutral-500">
         Ordem na agenda: {barbeiro.ordemExibicao}
       </p>
+      {barbeiro.percentual > 0 && barbeiro.percentualDestinatarioNome && (
+        <p className="mt-1 text-xs text-neutral-500">
+          {formatPercentual(barbeiro.percentual)}% para{' '}
+          {barbeiro.percentualDestinatarioNome}
+        </p>
+      )}
 
       <div className="mt-3 space-y-2 text-sm text-neutral-500">
         <div className="flex items-center gap-2">

@@ -12,6 +12,10 @@ export interface Movimentacao {
   data: string
   valor: number
   tipo: TipoMovimentacao
+  ehRepasse?: boolean
+  percentualRepasse?: number
+  barbeiroOrigemNome?: string
+  percentualDestinatarioNome?: string
 }
 
 export interface ResumoFinanceiro {

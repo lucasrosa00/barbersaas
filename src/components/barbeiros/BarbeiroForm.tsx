@@ -1,4 +1,4 @@
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { DIAS_SEMANA, type DiaSemana } from '@/constants/diasSemana'
@@ -26,16 +26,31 @@ const barbeiroSchema = z
     horarioInicio: z.string().min(1, 'Horário de início é obrigatório'),
     horarioFim: z.string().min(1, 'Horário de fim é obrigatório'),
     ordemExibicao: z.coerce.number().int().min(1, 'Informe uma ordem válida'),
+    percentual: z.coerce
+      .number({ invalid_type_error: 'Informe uma porcentagem válida' })
+      .min(0, 'A porcentagem deve ser no mínimo 0')
+      .max(100, 'A porcentagem deve ser no máximo 100'),
+    percentualDestinatarioId: z.string().optional(),
   })
   .refine((data) => data.horarioFim > data.horarioInicio, {
     message: 'Horário de fim deve ser posterior ao início',
     path: ['horarioFim'],
+  })
+  .superRefine((data, ctx) => {
+    if (data.percentual > 0 && !data.percentualDestinatarioId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['percentualDestinatarioId'],
+        message: 'Selecione o profissional que recebe a porcentagem',
+      })
+    }
   })
 
 type BarbeiroFormValues = z.infer<typeof barbeiroSchema>
 
 interface BarbeiroFormProps {
   defaultValues?: Barbeiro
+  profissionais: Barbeiro[]
   totalBarbeiros: number
   onSubmit: (data: BarbeiroFormData) => void
   onCancel: () => void
@@ -60,6 +75,8 @@ function toFormValues(
     horarioInicio: barbeiro?.horarioInicio ?? '09:00',
     horarioFim: barbeiro?.horarioFim ?? '18:00',
     ordemExibicao: defaultOrder,
+    percentual: barbeiro?.percentual ?? 0,
+    percentualDestinatarioId: barbeiro?.percentualDestinatarioId ?? '',
   }
 }
 
@@ -75,11 +92,15 @@ function toBarbeiroFormData(values: BarbeiroFormValues): BarbeiroFormData {
     horarioInicio: values.horarioInicio,
     horarioFim: values.horarioFim,
     ordemExibicao: values.ordemExibicao,
+    percentual: values.percentual,
+    percentualDestinatarioId:
+      values.percentual > 0 ? values.percentualDestinatarioId : undefined,
   }
 }
 
 export function BarbeiroForm({
   defaultValues,
+  profissionais,
   totalBarbeiros,
   onSubmit,
   onCancel,
@@ -92,6 +113,13 @@ export function BarbeiroForm({
     return { value, label: `${i + 1}ª posição` }
   })
 
+  const destinatarioOptions = profissionais
+    .filter((profissional) => profissional.id !== defaultValues?.id)
+    .map((profissional) => ({
+      value: profissional.id,
+      label: profissional.nome,
+    }))
+
   const {
     register,
     control,
@@ -101,6 +129,9 @@ export function BarbeiroForm({
     resolver: zodResolver(barbeiroSchema),
     defaultValues: toFormValues(defaultValues, totalBarbeiros, isEditing),
   })
+
+  const percentual = useWatch({ control, name: 'percentual' }) ?? 0
+  const destinatarioObrigatorio = Number(percentual) > 0
 
   return (
     <form
@@ -215,6 +246,36 @@ export function BarbeiroForm({
           )}
         />
       </div>
+
+      <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+        <Input
+          label="Porcentagem"
+          type="number"
+          min={0}
+          max={100}
+          step="0.01"
+          inputMode="decimal"
+          error={errors.percentual?.message}
+          {...register('percentual')}
+        />
+        <Select
+          label="Profissional que recebe"
+          placeholder={
+            destinatarioOptions.length === 0
+              ? 'Cadastre outro profissional'
+              : 'Selecione o profissional'
+          }
+          options={destinatarioOptions}
+          disabled={!destinatarioObrigatorio || destinatarioOptions.length === 0}
+          error={errors.percentualDestinatarioId?.message}
+          {...register('percentualDestinatarioId')}
+        />
+      </div>
+      <p className="-mt-2 text-xs text-neutral-500">
+        Se a porcentagem for 0, não é necessário escolher um profissional. Nos
+        agendamentos finalizados, quem atendeu mantém a entrada integral, gera
+        uma saída com a porcentagem e quem recebe gera uma entrada.
+      </p>
 
       <FormActions>
         <Button type="button" variant="secondary" onClick={onCancel} className="w-full sm:w-auto">

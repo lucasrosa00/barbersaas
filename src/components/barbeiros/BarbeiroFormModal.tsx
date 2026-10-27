@@ -8,6 +8,7 @@ interface BarbeiroFormModalProps {
   onClose: () => void
   onSubmit: (data: BarbeiroFormData) => void
   barbeiro?: Barbeiro
+  profissionais: Barbeiro[]
   totalBarbeiros: number
 }
 
@@ -16,6 +17,7 @@ export function BarbeiroFormModal({
   onClose,
   onSubmit,
   barbeiro,
+  profissionais,
   totalBarbeiros,
 }: BarbeiroFormModalProps) {
   const isEditing = !!barbeiro
@@ -34,6 +36,7 @@ export function BarbeiroFormModal({
       <BarbeiroForm
         key={barbeiro?.id ?? 'new'}
         defaultValues={barbeiro}
+        profissionais={profissionais}
         totalBarbeiros={totalBarbeiros}
         onSubmit={handleSubmit}
         onCancel={onClose}

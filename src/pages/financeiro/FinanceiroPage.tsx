@@ -58,8 +58,11 @@ export function FinanceiroPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <p className="text-sm text-neutral-500 sm:max-w-xl">
-          Agendamentos finalizados geram entradas automaticamente. Use o botão abaixo
-          para registrar receitas ou despesas manuais.
+          Agendamentos finalizados geram entradas automaticamente. Se o profissional
+          tiver porcentagem cadastrada, quem cede a fatia tem uma saída e quem
+          recebe tem uma entrada. O faturamento da empresa continua sendo o valor
+          do agendamento. Use o botão abaixo para registrar receitas ou despesas
+          manuais.
         </p>
         <Button onClick={() => setFormOpen(true)} className="w-full shrink-0 sm:w-auto">
           <Plus className="h-4 w-4" />
