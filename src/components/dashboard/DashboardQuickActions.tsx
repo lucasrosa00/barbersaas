@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, CalendarPlus, ListOrdered, UserPlus } from 'lucide-react'
+import { CalendarPlus, ListOrdered, UserPlus } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 
 export function DashboardQuickActions() {
@@ -35,26 +35,5 @@ export function DashboardQuickActions() {
         ))}
       </div>
     </article>
-  )
-}
-
-interface DashboardAgendamentosHeaderProps {
-  total?: number
-}
-
-export function DashboardAgendamentosHeader({ total }: DashboardAgendamentosHeaderProps) {
-  return (
-    <div className="mb-4 flex items-center justify-between">
-      <h3 className="text-sm font-semibold text-neutral-900">
-        Agenda de hoje{total !== undefined ? ` (${total})` : ''}
-      </h3>
-      <Link
-        to="/agenda"
-        className="flex items-center gap-1 text-xs text-neutral-900 hover:text-neutral-700"
-      >
-        Ver agenda completa
-        <ArrowRight className="h-3.5 w-3.5" />
-      </Link>
-    </div>
   )
 }

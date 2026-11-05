@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom'
+import { ArrowRight } from 'lucide-react'
 import {
   getStatusLabel,
   getStatusStyles,
 } from '@/constants/agendamentoStatus'
+import { DashboardCollapsible } from '@/components/dashboard/DashboardCollapsible'
 import type { AgendamentoEnriquecido } from '@/types/agendamento'
 import { formatHorarioIntervalo } from '@/utils/agenda'
-import { DashboardAgendamentosHeader } from '@/components/dashboard/DashboardQuickActions'
 
 interface AgendamentosHojeListProps {
   agendamentos: AgendamentoEnriquecido[]
@@ -15,9 +16,18 @@ export function AgendamentosHojeList({
   agendamentos,
 }: AgendamentosHojeListProps) {
   return (
-    <article className="rounded-xl border border-neutral-200 bg-white p-5">
-      <DashboardAgendamentosHeader total={agendamentos.length} />
-
+    <DashboardCollapsible
+      title={`Agenda de hoje (${agendamentos.length})`}
+      headerAction={
+        <Link
+          to="/agenda"
+          className="flex shrink-0 items-center gap-1 text-xs text-neutral-900 hover:text-neutral-700"
+        >
+          Ver agenda completa
+          <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
+      }
+    >
       {agendamentos.length === 0 ? (
         <div className="rounded-lg border border-dashed border-neutral-200 py-10 text-center">
           <p className="text-sm text-neutral-500">
@@ -58,6 +68,6 @@ export function AgendamentosHojeList({
           ))}
         </div>
       )}
-    </article>
+    </DashboardCollapsible>
   )
 }
