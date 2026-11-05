@@ -22,6 +22,9 @@ export interface ResumoFinanceiro {
   faturamentoDia: number
   faturamentoSemana: number
   faturamentoMes: number
+  lucroDia: number
+  lucroSemana: number
+  lucroMes: number
 }
 
 export interface DadoGrafico {

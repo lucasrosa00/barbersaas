@@ -58,8 +58,15 @@ function toRequestBody(data: AgendamentoFormData) {
 }
 
 export const agendamentoService = {
-  async list(empresaId: string, data?: string): Promise<AgendamentoEnriquecido[]> {
-    const query = data ? `?data=${encodeURIComponent(data)}` : ''
+  async list(
+    empresaId: string,
+    data?: string,
+    status?: AgendamentoStatus,
+  ): Promise<AgendamentoEnriquecido[]> {
+    const params = new URLSearchParams()
+    if (data) params.set('data', data)
+    if (status) params.set('status', status)
+    const query = params.size > 0 ? `?${params.toString()}` : ''
     const items = await apiClient<AgendamentoApiDto[]>(`/agendamentos${query}`)
     return items.map((item) => mapAgendamento(item, empresaId))
   },

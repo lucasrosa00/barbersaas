@@ -44,6 +44,14 @@ function sumEntradas(movimentacoes: Movimentacao[]): number {
     .reduce((sum, m) => sum + m.valor, 0)
 }
 
+function sumLucro(movimentacoes: Movimentacao[]): number {
+  return movimentacoes.reduce(
+    (sum, movimentacao) =>
+      sum + (movimentacao.tipo === 'entrada' ? movimentacao.valor : -movimentacao.valor),
+    0,
+  )
+}
+
 export function calcularResumo(
   movimentacoes: Movimentacao[],
   ref: Date = new Date(),
@@ -60,6 +68,9 @@ export function calcularResumo(
     faturamentoMes: sumEntradas(
       movimentacoes.filter((m) => isSameMonth(m.data, ref)),
     ),
+    lucroDia: sumLucro(movimentacoes.filter((m) => isSameDay(m.data, hoje))),
+    lucroSemana: sumLucro(movimentacoes.filter((m) => isSameWeek(m.data, ref))),
+    lucroMes: sumLucro(movimentacoes.filter((m) => isSameMonth(m.data, ref))),
   }
 }
 

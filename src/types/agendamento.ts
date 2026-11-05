@@ -3,6 +3,7 @@ export type AgendamentoStatus =
   | 'reservado'
   | 'confirmado'
   | 'em_atendimento'
+  | 'aguardando_pagamento'
   | 'finalizado'
   | 'cancelado'
 

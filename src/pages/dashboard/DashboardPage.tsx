@@ -1,9 +1,11 @@
 import { useDashboard } from '@/hooks/useDashboard'
 import { useConfirmacoesPendentes } from '@/hooks/useConfirmacoesPendentes'
+import { useAguardandoPagamento } from '@/hooks/useAguardandoPagamento'
 import { useAuth } from '@/hooks/useAuth'
 import { DashboardKpiCards } from '@/components/dashboard/DashboardKpiCards'
 import { AgendamentosHojeList } from '@/components/dashboard/AgendamentosHojeList'
 import { ConfirmacoesPendentesList } from '@/components/dashboard/ConfirmacoesPendentesList'
+import { AguardandoPagamentoList } from '@/components/dashboard/AguardandoPagamentoList'
 import {
   DashboardQuickActions,
 } from '@/components/dashboard/DashboardQuickActions'
@@ -15,6 +17,7 @@ export function DashboardPage() {
   const empresaId = user?.empresaId ?? ''
   const { data, isLoading } = useDashboard(empresaId)
   const confirmacoes = useConfirmacoesPendentes(empresaId)
+  const pagamentos = useAguardandoPagamento(empresaId)
 
   if (!user) return null
 
@@ -47,12 +50,23 @@ export function DashboardPage() {
         />
       </div>
 
-      <div className="order-2 grid gap-4 lg:order-none lg:grid-cols-2">
-        <AgendamentosHojeList agendamentos={data.agendamentosHoje} />
-        <ConfirmacoesPendentesList
-          items={confirmacoes.items}
-          isLoading={confirmacoes.isLoading}
-        />
+      <div className="order-2 grid grid-cols-1 gap-4 lg:order-none lg:grid-cols-12">
+        <div className="h-full lg:col-span-4">
+          <AgendamentosHojeList agendamentos={data.agendamentosHoje} />
+        </div>
+        <div className="h-full lg:col-span-4">
+          <AguardandoPagamentoList
+            items={pagamentos.items}
+            isLoading={pagamentos.isLoading}
+            onUpdateStatus={pagamentos.updateStatus}
+          />
+        </div>
+        <div className="h-full lg:col-span-4">
+          <ConfirmacoesPendentesList
+            items={confirmacoes.items}
+            isLoading={confirmacoes.isLoading}
+          />
+        </div>
       </div>
 
       <div className="order-4 lg:order-none">

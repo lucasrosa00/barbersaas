@@ -30,6 +30,7 @@ const DRAGGABLE_STATUS = new Set([
   'reservado',
   'confirmado',
   'em_atendimento',
+  'aguardando_pagamento',
 ])
 
 interface DropPreview {

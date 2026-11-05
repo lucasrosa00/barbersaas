@@ -77,6 +77,9 @@ export const dashboardService = {
         faturamentoDia: Number(data.resumo.faturamentoDia),
         faturamentoSemana: Number(data.resumo.faturamentoSemana),
         faturamentoMes: Number(data.resumo.faturamentoMes),
+        lucroDia: Number(data.resumo.lucroDia ?? 0),
+        lucroSemana: Number(data.resumo.lucroSemana ?? 0),
+        lucroMes: Number(data.resumo.lucroMes ?? 0),
       },
     }
   },
