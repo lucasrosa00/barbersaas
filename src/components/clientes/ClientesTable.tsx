@@ -1,6 +1,7 @@
 import { Pencil, Trash2 } from 'lucide-react'
 import { MobileCardActions } from '@/components/ui/MobileCardActions'
 import type { Cliente } from '@/types/cliente'
+import { formatClienteNome } from '@/utils/formatClienteNome'
 import { formatDateBR } from '@/utils/formatDate'
 
 interface ClientesTableProps {
@@ -24,7 +25,7 @@ function ActionButtons({
         type="button"
         onClick={() => onEdit(cliente)}
         className="rounded-lg p-2 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
-        aria-label={`Editar ${cliente.nome}`}
+        aria-label={`Editar ${formatClienteNome(cliente.nome, cliente.tipoCliente)}`}
       >
         <Pencil className="h-4 w-4" />
       </button>
@@ -32,7 +33,7 @@ function ActionButtons({
         type="button"
         onClick={() => onDelete(cliente)}
         className="rounded-lg p-2 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-600"
-        aria-label={`Excluir ${cliente.nome}`}
+        aria-label={`Excluir ${formatClienteNome(cliente.nome, cliente.tipoCliente)}`}
       >
         <Trash2 className="h-4 w-4" />
       </button>
@@ -61,7 +62,9 @@ export function ClientesTable({
             key={cliente.id}
             className="rounded-xl border border-neutral-200 bg-white p-4"
           >
-            <p className="font-medium text-neutral-900">{cliente.nome}</p>
+            <p className="font-medium text-neutral-900">
+              {formatClienteNome(cliente.nome, cliente.tipoCliente)}
+            </p>
             <dl className="mt-3 space-y-2 text-sm">
               <div className="flex justify-between gap-4">
                 <dt className="text-neutral-500">Telefone</dt>
@@ -116,7 +119,7 @@ export function ClientesTable({
                   className="transition-colors hover:bg-neutral-100"
                 >
                   <td className="px-4 py-3 font-medium text-neutral-900">
-                    {cliente.nome}
+                    {formatClienteNome(cliente.nome, cliente.tipoCliente)}
                   </td>
                   <td className="px-4 py-3 text-neutral-600">{cliente.telefone}</td>
                   <td className="px-4 py-3 text-neutral-600">

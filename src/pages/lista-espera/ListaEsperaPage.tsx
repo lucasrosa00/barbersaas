@@ -37,7 +37,7 @@ export function ListaEsperaPage() {
 
   const { clientes, createCliente } = useClientes(empresaId, { all: true })
   const { barbeiros } = useBarbeiros(empresaId)
-  const { servicos } = useServicos(empresaId, { all: true })
+  const { servicos } = useServicos(empresaId, { all: true, apenasAtivos: true })
   const { config: empresaConfig } = useEmpresaConfig()
 
   const intervaloSlots = empresaConfig?.intervaloSlots ?? 15

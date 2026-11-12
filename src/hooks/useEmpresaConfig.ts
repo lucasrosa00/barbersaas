@@ -79,6 +79,7 @@ export function useEmpresaConfig() {
           logo: data.logo,
           telefone: data.telefone,
           endereco: data.endereco,
+          tipoEmpresa: data.tipoEmpresa,
         })
         await empresaService.updateHorarios({
           horarioAbertura: data.horarioAbertura,

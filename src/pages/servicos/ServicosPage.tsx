@@ -4,11 +4,13 @@ import { ServicoFormModal } from '@/components/servicos/ServicoFormModal'
 import { ServicosTable } from '@/components/servicos/ServicosTable'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { Modal } from '@/components/ui/Modal'
 import { Pagination } from '@/components/ui/Pagination'
 import { SearchInput } from '@/components/ui/SearchInput'
 import { useAuth } from '@/hooks/useAuth'
 import { useBarbeiros } from '@/hooks/useBarbeiros'
 import { useServicos } from '@/hooks/useServicos'
+import { ApiError } from '@/services/api/client'
 import type { Servico, ServicoFormData } from '@/types/servico'
 
 export function ServicosPage() {
@@ -24,6 +26,7 @@ export function ServicosPage() {
     isLoading,
     createServico,
     updateServico,
+    setServicoAtivo,
     deleteServico,
   } = useServicos(user?.empresaId ?? '')
 
@@ -36,7 +39,15 @@ export function ServicosPage() {
 
   const [formOpen, setFormOpen] = useState(false)
   const [editingServico, setEditingServico] = useState<Servico | undefined>()
+  const [togglingServico, setTogglingServico] = useState<Servico | undefined>()
   const [deletingServico, setDeletingServico] = useState<Servico | undefined>()
+  const [blockedDelete, setBlockedDelete] = useState<{
+    servico: Servico
+    message: string
+  }>()
+  const [isToggling, setIsToggling] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [isDeactivatingBlocked, setIsDeactivatingBlocked] = useState(false)
 
   function handleOpenCreate() {
     setEditingServico(undefined)
@@ -61,10 +72,45 @@ export function ServicosPage() {
     }
   }
 
+  async function handleConfirmToggle() {
+    if (!togglingServico) return
+    setIsToggling(true)
+    try {
+      await setServicoAtivo(togglingServico.id, !togglingServico.ativo)
+      setTogglingServico(undefined)
+    } finally {
+      setIsToggling(false)
+    }
+  }
+
   async function handleConfirmDelete() {
-    if (deletingServico) {
+    if (!deletingServico) return
+
+    setIsDeleting(true)
+    try {
       await deleteServico(deletingServico.id)
       setDeletingServico(undefined)
+    } catch (error) {
+      const message =
+        error instanceof ApiError
+          ? error.message
+          : 'Não foi possível excluir este serviço.'
+      setBlockedDelete({ servico: deletingServico, message })
+      setDeletingServico(undefined)
+    } finally {
+      setIsDeleting(false)
+    }
+  }
+
+  async function handleDeactivateBlocked() {
+    if (!blockedDelete) return
+
+    setIsDeactivatingBlocked(true)
+    try {
+      await setServicoAtivo(blockedDelete.servico.id, false)
+      setBlockedDelete(undefined)
+    } finally {
+      setIsDeactivatingBlocked(false)
     }
   }
 
@@ -101,6 +147,7 @@ export function ServicosPage() {
           <ServicosTable
             servicos={servicos}
             onEdit={handleOpenEdit}
+            onToggleAtivo={setTogglingServico}
             onDelete={setDeletingServico}
           />
           <Pagination
@@ -121,13 +168,67 @@ export function ServicosPage() {
       />
 
       <ConfirmDialog
+        open={!!togglingServico}
+        onClose={() => setTogglingServico(undefined)}
+        onConfirm={handleConfirmToggle}
+        title={togglingServico?.ativo ? 'Inativar serviço' : 'Ativar serviço'}
+        description={
+          togglingServico?.ativo
+            ? `"${togglingServico.nome}" deixará de aparecer em novos agendamentos e na lista de espera. Agendamentos já finalizados continuam mostrando o serviço.`
+            : `"${togglingServico?.nome}" voltará a aparecer em novos agendamentos e na lista de espera.`
+        }
+        confirmLabel={togglingServico?.ativo ? 'Inativar' : 'Ativar'}
+        confirmVariant="primary"
+        isLoading={isToggling}
+      />
+
+      <ConfirmDialog
         open={!!deletingServico}
         onClose={() => setDeletingServico(undefined)}
         onConfirm={handleConfirmDelete}
         title="Excluir serviço"
         description={`Tem certeza que deseja excluir "${deletingServico?.nome}"? Esta ação não pode ser desfeita.`}
         confirmLabel="Excluir"
+        isLoading={isDeleting}
       />
+
+      <Modal
+        open={!!blockedDelete}
+        onClose={() => setBlockedDelete(undefined)}
+        title="Não foi possível excluir"
+      >
+        {blockedDelete && (
+          <div className="space-y-4">
+            <p className="text-sm text-neutral-600">{blockedDelete.message}</p>
+            <p className="text-sm text-neutral-500">
+              Deseja desativar "{blockedDelete.servico.nome}" agora? Ele deixa de
+              aparecer no cadastro de novos agendamentos, mas permanece nos
+              finalizados.
+            </p>
+            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setBlockedDelete(undefined)}
+                disabled={isDeactivatingBlocked}
+                className="w-full sm:w-auto"
+              >
+                Fechar
+              </Button>
+              {blockedDelete.servico.ativo && (
+                <Button
+                  type="button"
+                  onClick={handleDeactivateBlocked}
+                  isLoading={isDeactivatingBlocked}
+                  className="w-full sm:w-auto"
+                >
+                  Desativar serviço
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   )
 }

@@ -3,13 +3,23 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
-import type { EmpresaConfig } from '@/types/empresaConfig'
+import { Select } from '@/components/ui/Select'
+import { TIPOS_EMPRESA } from '@/constants/tipoEmpresa'
+import type { EmpresaConfig, TipoEmpresa } from '@/types/empresaConfig'
+
+const tipoEmpresaValues = TIPOS_EMPRESA.map((item) => item.value) as [
+  TipoEmpresa,
+  ...TipoEmpresa[],
+]
 
 const schema = z.object({
   nome: z.string().min(1, 'Nome é obrigatório'),
   logo: z.string().url('URL inválida'),
   telefone: z.string().min(1, 'Telefone é obrigatório'),
   endereco: z.string().min(1, 'Endereço é obrigatório'),
+  tipoEmpresa: z.enum(tipoEmpresaValues, {
+    required_error: 'Selecione o tipo de empresa',
+  }),
 })
 
 type DadosForm = z.infer<typeof schema>
@@ -38,6 +48,7 @@ export function EmpresaDadosForm({
       logo: config.logo,
       telefone: config.telefone,
       endereco: config.endereco,
+      tipoEmpresa: config.tipoEmpresa ?? undefined,
     },
   })
 
@@ -59,6 +70,18 @@ export function EmpresaDadosForm({
         disabled={disabled}
         error={errors.nome?.message}
         {...register('nome')}
+      />
+
+      <Select
+        label="Tipo de empresa"
+        disabled={disabled}
+        error={errors.tipoEmpresa?.message}
+        options={TIPOS_EMPRESA.map((item) => ({
+          value: item.value,
+          label: item.label,
+        }))}
+        placeholder="Selecione o tipo"
+        {...register('tipoEmpresa')}
       />
 
       <Input

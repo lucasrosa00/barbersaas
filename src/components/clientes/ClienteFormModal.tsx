@@ -1,5 +1,6 @@
 import { Modal } from '@/components/ui/Modal'
 import { ClienteForm } from '@/components/clientes/ClienteForm'
+import { useEmpresaConfig } from '@/hooks/useEmpresaConfig'
 import type { Cliente, ClienteFormData } from '@/types/cliente'
 
 interface ClienteFormModalProps {
@@ -18,6 +19,8 @@ export function ClienteFormModal({
   nested = false,
 }: ClienteFormModalProps) {
   const isEditing = !!cliente
+  const { config } = useEmpresaConfig()
+  const showTipoCliente = config?.tipoEmpresa === 'odontologia'
 
   async function handleSubmit(data: ClienteFormData) {
     await onSubmit(data)
@@ -32,11 +35,12 @@ export function ClienteFormModal({
       nested={nested}
     >
       <ClienteForm
-        key={cliente?.id ?? 'new'}
+        key={`${cliente?.id ?? 'new'}-${showTipoCliente ? 'odonto' : 'default'}`}
         defaultValues={cliente}
         onSubmit={handleSubmit}
         onCancel={onClose}
         submitLabel={isEditing ? 'Salvar alterações' : 'Cadastrar'}
+        showTipoCliente={showTipoCliente}
       />
     </Modal>
   )

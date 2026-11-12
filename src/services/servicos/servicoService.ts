@@ -9,6 +9,7 @@ interface ServicoApiDto {
   nome: string
   valor: number
   duracaoMinutos: number
+  ativo?: boolean
   barbeirosDisponiveis: string[]
 }
 
@@ -19,13 +20,34 @@ function mapServico(dto: ServicoApiDto, empresaId: string): Servico {
     nome: dto.nome,
     valor: Number(dto.valor),
     duracaoMinutos: dto.duracaoMinutos,
+    ativo: dto.ativo ?? true,
     barbeirosDisponiveis: dto.barbeirosDisponiveis,
   }
 }
 
+function toRequestBody(data: ServicoFormData) {
+  return {
+    nome: data.nome,
+    valor: data.valor,
+    duracaoMinutos: data.duracaoMinutos,
+    ativo: data.ativo,
+    barbeirosDisponiveis: data.barbeirosDisponiveis,
+  }
+}
+
 export const servicoService = {
-  async listAll(empresaId: string, search?: string): Promise<Servico[]> {
-    const query = buildPaginationQuery({ all: true }, { search })
+  async listAll(
+    empresaId: string,
+    search?: string,
+    apenasAtivos?: boolean,
+  ): Promise<Servico[]> {
+    const query = buildPaginationQuery(
+      { all: true },
+      {
+        search,
+        apenasAtivos: apenasAtivos === undefined ? undefined : String(apenasAtivos),
+      },
+    )
     const data = await apiClient<ServicoApiDto[]>(`/servicos${query}`)
     return data.map((item) => mapServico(item, empresaId))
   },
@@ -47,7 +69,7 @@ export const servicoService = {
   async create(empresaId: string, data: ServicoFormData): Promise<Servico> {
     const created = await apiClient<ServicoApiDto>('/servicos', {
       method: 'POST',
-      body: JSON.stringify(data),
+      body: JSON.stringify(toRequestBody(data)),
     })
     return mapServico(created, empresaId)
   },
@@ -59,7 +81,15 @@ export const servicoService = {
   ): Promise<Servico> {
     const updated = await apiClient<ServicoApiDto>(`/servicos/${id}`, {
       method: 'PUT',
-      body: JSON.stringify(data),
+      body: JSON.stringify(toRequestBody(data)),
+    })
+    return mapServico(updated, empresaId)
+  },
+
+  async setAtivo(empresaId: string, id: string, ativo: boolean): Promise<Servico> {
+    const updated = await apiClient<ServicoApiDto>(`/servicos/${id}/ativo`, {
+      method: 'PATCH',
+      body: JSON.stringify({ ativo }),
     })
     return mapServico(updated, empresaId)
   },

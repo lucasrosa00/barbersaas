@@ -71,6 +71,14 @@ export function useAgendamentos(empresaId: string) {
     [empresaId],
   )
 
+  const deleteAgendamento = useCallback(
+    async (id: string) => {
+      await agendamentoService.delete(empresaId, id)
+      setAgendamentos((prev) => prev.filter((a) => a.id !== id))
+    },
+    [empresaId],
+  )
+
   return {
     agendamentos: agendamentosDoDia,
     todosAgendamentos: agendamentos,
@@ -81,6 +89,7 @@ export function useAgendamentos(empresaId: string) {
     createAgendamento,
     updateAgendamento,
     cancelAgendamento,
+    deleteAgendamento,
     reload: () => loadAgendamentos(true),
   }
 }

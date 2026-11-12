@@ -470,7 +470,7 @@ export function AgendaGrid({
                             : undefined
                         }
                         onClick={
-                          !canDrag
+                          !isDraggable
                             ? () => onAgendamentoClick(ag)
                             : undefined
                         }

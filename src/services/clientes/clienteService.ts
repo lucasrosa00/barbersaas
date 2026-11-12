@@ -1,7 +1,12 @@
 import { apiClient } from '@/services/api/client'
 import { mapPagedResult } from '@/services/api/paged'
 import type { PagedResult } from '@/types/pagination'
-import type { Aniversariante, Cliente, ClienteFormData } from '@/types/cliente'
+import type {
+  Aniversariante,
+  Cliente,
+  ClienteFormData,
+  TipoCliente,
+} from '@/types/cliente'
 import { buildPaginationQuery } from '@/utils/pagination'
 
 interface ClienteApiDto {
@@ -10,6 +15,7 @@ interface ClienteApiDto {
   telefone: string
   dataNascimento?: string | null
   observacoes: string
+  tipoCliente?: TipoCliente | null
 }
 
 interface AniversarianteApiDto {
@@ -17,6 +23,7 @@ interface AniversarianteApiDto {
   nome: string
   telefone: string
   dataNascimento: string
+  tipoCliente?: TipoCliente | null
 }
 
 function isValidBirthDate(value?: string | null): value is string {
@@ -35,6 +42,7 @@ function mapCliente(dto: ClienteApiDto, empresaId: string): Cliente {
       ? dto.dataNascimento
       : undefined,
     observacoes: dto.observacoes ?? '',
+    tipoCliente: dto.tipoCliente ?? null,
   }
 }
 
@@ -45,6 +53,7 @@ function mapAniversariante(dto: AniversarianteApiDto, empresaId: string): Aniver
     nome: dto.nome,
     telefone: dto.telefone,
     dataNascimento: dto.dataNascimento,
+    tipoCliente: dto.tipoCliente ?? null,
   }
 }
 
@@ -54,6 +63,7 @@ function toRequestBody(data: ClienteFormData) {
     telefone: data.telefone,
     dataNascimento: data.dataNascimento || null,
     observacoes: data.observacoes,
+    tipoCliente: data.tipoCliente || null,
   }
 }
 

@@ -4,6 +4,7 @@ export interface Servico {
   nome: string
   valor: number
   duracaoMinutos: number
+  ativo: boolean
   barbeirosDisponiveis: string[]
 }
 

@@ -6,6 +6,7 @@ import type { Barbeiro } from '@/types/barbeiro'
 import { Button } from '@/components/ui/Button'
 import { DatePickerField } from '@/components/ui/DatePickerField'
 import { Select } from '@/components/ui/Select'
+import { formatClienteNome } from '@/utils/formatClienteNome'
 
 interface HistoricoFiltersProps {
   filtros: HistoricoFiltros
@@ -45,7 +46,10 @@ export function HistoricoFilters({
           onChange={(e) => onUpdate('clienteId', e.target.value)}
           options={[
             { value: '', label: 'Todos os clientes' },
-            ...clientes.map((c) => ({ value: c.id, label: c.nome })),
+            ...clientes.map((c) => ({
+              value: c.id,
+              label: formatClienteNome(c.nome, c.tipoCliente),
+            })),
           ]}
         />
 

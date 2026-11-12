@@ -35,6 +35,7 @@ import {
   sumServicosDuracao,
   sumServicosValor,
 } from '@/utils/agendamentoServicos'
+import { formatClienteNome } from '@/utils/formatClienteNome'
 
 const metodoPagamentoValues = METODOS_PAGAMENTO.map((m) => m.value) as [
   NonNullable<AgendamentoFormData['metodoPagamento']>,
@@ -200,7 +201,9 @@ export function AgendamentoForm({
   const servicosSelecionados = getServicosSelecionados(servicos, servicoIds)
 
   const servicosFiltrados = servicos.filter(
-    (s) => !barbeiroId || s.barbeirosDisponiveis.includes(barbeiroId),
+    (s) =>
+      (s.ativo || servicoIds.includes(s.id)) &&
+      (!barbeiroId || s.barbeirosDisponiveis.includes(barbeiroId)),
   )
 
   const previousServicoIds = useRef<string[]>(servicoIds)
@@ -307,7 +310,10 @@ export function AgendamentoForm({
     if (!servicoNome || !barbeiroNome || !duracaoMinutos) return null
 
     return buildAgendamentoConfirmacaoWhatsAppUrl(clienteSelecionado.telefone, {
-      clienteNome: clienteSelecionado.nome,
+      clienteNome: formatClienteNome(
+        clienteSelecionado.nome,
+        clienteSelecionado.tipoCliente,
+      ),
       data: dataSelecionada,
       horario,
       duracaoMinutos,
@@ -335,7 +341,11 @@ export function AgendamentoForm({
   ])
 
   const clienteOptions = useMemo(
-    () => clientes.map((c) => ({ value: c.id, label: c.nome })),
+    () =>
+      clientes.map((c) => ({
+        value: c.id,
+        label: formatClienteNome(c.nome, c.tipoCliente),
+      })),
     [clientes],
   )
 

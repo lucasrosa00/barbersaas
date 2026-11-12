@@ -7,9 +7,17 @@ interface ModalProps {
   title: string
   children: ReactNode
   nested?: boolean
+  headerActions?: ReactNode
 }
 
-export function Modal({ open, onClose, title, children, nested = false }: ModalProps) {
+export function Modal({
+  open,
+  onClose,
+  title,
+  children,
+  nested = false,
+  headerActions,
+}: ModalProps) {
   useEffect(() => {
     if (!open) return
 
@@ -46,14 +54,17 @@ export function Modal({ open, onClose, title, children, nested = false }: ModalP
           <h2 id="modal-title" className="pr-4 text-base font-semibold text-neutral-900 sm:text-lg">
             {title}
           </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="shrink-0 rounded-lg p-1.5 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
-            aria-label="Fechar"
-          >
-            <X className="h-5 w-5" />
-          </button>
+          <div className="flex shrink-0 items-center gap-0.5">
+            {headerActions}
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg p-1.5 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
+              aria-label="Fechar"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
         </div>
 
         <div className="min-w-0 max-w-full overflow-y-auto overflow-x-hidden px-4 py-4 sm:px-6 sm:py-5">{children}</div>

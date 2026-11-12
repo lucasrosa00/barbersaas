@@ -101,4 +101,8 @@ export const agendamentoService = {
     )
     return mapAgendamento(canceled, empresaId)
   },
+
+  async delete(_empresaId: string, id: string): Promise<void> {
+    await apiClient<void>(`/agendamentos/${id}`, { method: 'DELETE' })
+  },
 }

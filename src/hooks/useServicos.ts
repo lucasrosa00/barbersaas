@@ -5,10 +5,12 @@ import { DEFAULT_PAGE_SIZE } from '@/types/pagination'
 
 export interface UseServicosOptions {
   all?: boolean
+  apenasAtivos?: boolean
 }
 
 export function useServicos(empresaId: string, options: UseServicosOptions = {}) {
   const all = options.all ?? false
+  const apenasAtivos = options.apenasAtivos
   const [servicos, setServicos] = useState<Servico[]>([])
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
@@ -21,7 +23,11 @@ export function useServicos(empresaId: string, options: UseServicosOptions = {})
     setIsLoading(true)
     try {
       if (all) {
-        const data = await servicoService.listAll(empresaId, search || undefined)
+        const data = await servicoService.listAll(
+          empresaId,
+          search || undefined,
+          apenasAtivos,
+        )
         setServicos(data)
         setTotal(data.length)
       } else {
@@ -37,7 +43,7 @@ export function useServicos(empresaId: string, options: UseServicosOptions = {})
     } finally {
       setIsLoading(false)
     }
-  }, [empresaId, all, page, pageSize, search])
+  }, [empresaId, all, apenasAtivos, page, pageSize, search])
 
   useEffect(() => {
     loadServicos()
@@ -70,6 +76,15 @@ export function useServicos(empresaId: string, options: UseServicosOptions = {})
     [empresaId],
   )
 
+  const setServicoAtivo = useCallback(
+    async (id: string, ativo: boolean) => {
+      const atualizado = await servicoService.setAtivo(empresaId, id, ativo)
+      setServicos((prev) => prev.map((s) => (s.id === id ? atualizado : s)))
+      return atualizado
+    },
+    [empresaId],
+  )
+
   const deleteServico = useCallback(
     async (id: string) => {
       await servicoService.delete(id)
@@ -93,6 +108,7 @@ export function useServicos(empresaId: string, options: UseServicosOptions = {})
     isLoading,
     createServico,
     updateServico,
+    setServicoAtivo,
     deleteServico,
   }
 }

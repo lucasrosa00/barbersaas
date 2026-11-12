@@ -1,6 +1,7 @@
 import { MessageCircle } from 'lucide-react'
 import type { Aniversariante } from '@/types/cliente'
 import { Button } from '@/components/ui/Button'
+import { formatClienteNome } from '@/utils/formatClienteNome'
 import { formatDateBR } from '@/utils/formatDate'
 import { buildAniversarioWhatsAppUrl } from '@/utils/whatsapp'
 
@@ -52,7 +53,8 @@ export function AniversariantesList({
   return (
     <div className="space-y-3">
       {aniversariantes.map((item) => {
-        const whatsappUrl = buildAniversarioWhatsAppUrl(item.telefone, item.nome)
+        const nomeExibicao = formatClienteNome(item.nome, item.tipoCliente)
+        const whatsappUrl = buildAniversarioWhatsAppUrl(item.telefone, nomeExibicao)
         const diaSemana = formatDiaSemana(item.dataNascimento)
 
         return (
@@ -70,7 +72,7 @@ export function AniversariantesList({
             </div>
 
             <div className="min-w-0 flex-1">
-              <p className="font-semibold text-neutral-900">{item.nome}</p>
+              <p className="font-semibold text-neutral-900">{nomeExibicao}</p>
               <p className="text-sm text-neutral-500">{item.telefone}</p>
               <p className="mt-1 text-sm capitalize text-neutral-600">
                 {formatDateBR(item.dataNascimento)}

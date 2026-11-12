@@ -4,6 +4,7 @@ import type {
   EmpresaConfig,
   EmpresaConfigFormData,
   IntervaloSlot,
+  TipoEmpresa,
 } from '@/types/empresaConfig'
 
 interface EmpresaConfigApiDto {
@@ -19,6 +20,7 @@ interface EmpresaConfigApiDto {
   enviarLinkConfirmacaoWhatsApp: boolean
   mensagemConfirmacaoWhatsApp?: string | null
   permitirMesmoDia: boolean
+  tipoEmpresa?: TipoEmpresa | null
 }
 
 function mapConfig(dto: EmpresaConfigApiDto): EmpresaConfig {
@@ -35,6 +37,7 @@ function mapConfig(dto: EmpresaConfigApiDto): EmpresaConfig {
     enviarLinkConfirmacaoWhatsApp: dto.enviarLinkConfirmacaoWhatsApp,
     mensagemConfirmacaoWhatsApp: dto.mensagemConfirmacaoWhatsApp ?? null,
     permitirMesmoDia: dto.permitirMesmoDia,
+    tipoEmpresa: dto.tipoEmpresa ?? null,
   }
 }
 
@@ -44,10 +47,18 @@ export const empresaService = {
     return mapConfig(data)
   },
 
-  async updateDados(data: Pick<EmpresaConfigFormData, 'nome' | 'logo' | 'telefone' | 'endereco'>) {
+  async updateDados(
+    data: Pick<
+      EmpresaConfigFormData,
+      'nome' | 'logo' | 'telefone' | 'endereco' | 'tipoEmpresa'
+    >,
+  ) {
     const updated = await apiClient<EmpresaConfigApiDto>('/empresa/config/dados', {
       method: 'PUT',
-      body: JSON.stringify(data),
+      body: JSON.stringify({
+        ...data,
+        tipoEmpresa: data.tipoEmpresa || null,
+      }),
     })
     return mapConfig(updated)
   },

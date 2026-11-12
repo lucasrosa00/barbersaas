@@ -9,6 +9,7 @@ import { SearchInput } from '@/components/ui/SearchInput'
 import { useAuth } from '@/hooks/useAuth'
 import { useClientes } from '@/hooks/useClientes'
 import type { Cliente, ClienteFormData } from '@/types/cliente'
+import { formatClienteNome } from '@/utils/formatClienteNome'
 
 export function ClientesPage() {
   const { user } = useAuth()
@@ -116,7 +117,7 @@ export function ClientesPage() {
         onClose={() => setDeletingCliente(undefined)}
         onConfirm={handleConfirmDelete}
         title="Excluir cliente"
-        description={`Tem certeza que deseja excluir "${deletingCliente?.nome}"? Esta ação não pode ser desfeita.`}
+        description={`Tem certeza que deseja excluir "${deletingCliente ? formatClienteNome(deletingCliente.nome, deletingCliente.tipoCliente) : ''}"? Esta ação não pode ser desfeita.`}
         confirmLabel="Excluir"
       />
     </div>

@@ -5,21 +5,22 @@ import { Button } from '@/components/ui/Button'
 import { FormActions } from '@/components/ui/FormActions'
 import { DatePickerField } from '@/components/ui/DatePickerField'
 import { Input } from '@/components/ui/Input'
+import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
-import type { Cliente, ClienteFormData } from '@/types/cliente'
+import { TIPOS_CLIENTE } from '@/constants/tipoCliente'
+import type { Cliente, ClienteFormData, TipoCliente } from '@/types/cliente'
 
-const clienteSchema = z.object({
-  nome: z.string().min(1, 'Nome é obrigatório'),
-  telefone: z.string().min(1, 'Telefone é obrigatório'),
-  dataNascimento: z.string().optional(),
-  observacoes: z.string(),
-})
+const tipoClienteValues = TIPOS_CLIENTE.map((item) => item.value) as [
+  TipoCliente,
+  ...TipoCliente[],
+]
 
 interface ClienteFormProps {
   defaultValues?: Cliente
   onSubmit: (data: ClienteFormData) => void
   onCancel: () => void
   submitLabel?: string
+  showTipoCliente?: boolean
 }
 
 export function ClienteForm({
@@ -27,7 +28,20 @@ export function ClienteForm({
   onSubmit,
   onCancel,
   submitLabel = 'Salvar',
+  showTipoCliente = false,
 }: ClienteFormProps) {
+  const clienteSchema = z.object({
+    nome: z.string().min(1, 'Nome é obrigatório'),
+    telefone: z.string().min(1, 'Telefone é obrigatório'),
+    dataNascimento: z.string().optional(),
+    observacoes: z.string(),
+    tipoCliente: showTipoCliente
+      ? z.enum(tipoClienteValues, {
+          required_error: 'Selecione o tipo de cliente',
+        })
+      : z.enum(tipoClienteValues).optional().nullable(),
+  })
+
   const {
     register,
     handleSubmit,
@@ -40,6 +54,7 @@ export function ClienteForm({
       telefone: defaultValues?.telefone ?? '',
       dataNascimento: defaultValues?.dataNascimento ?? '',
       observacoes: defaultValues?.observacoes ?? '',
+      tipoCliente: defaultValues?.tipoCliente ?? undefined,
     },
   })
 
@@ -47,6 +62,7 @@ export function ClienteForm({
     onSubmit({
       ...data,
       dataNascimento: data.dataNascimento?.trim() || undefined,
+      tipoCliente: showTipoCliente ? data.tipoCliente : null,
     })
   }
 
@@ -65,6 +81,19 @@ export function ClienteForm({
         error={errors.telefone?.message}
         {...register('telefone')}
       />
+
+      {showTipoCliente && (
+        <Select
+          label="Tipo de cliente"
+          error={errors.tipoCliente?.message}
+          options={TIPOS_CLIENTE.map((item) => ({
+            value: item.value,
+            label: item.label,
+          }))}
+          placeholder="Selecione"
+          {...register('tipoCliente')}
+        />
+      )}
 
       <Controller
         name="dataNascimento"

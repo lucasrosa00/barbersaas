@@ -98,7 +98,7 @@ export function ConfiguracoesPage() {
         icon={<Building2 className="h-5 w-5" />}
       >
         <EmpresaDadosForm
-          key={`dados-${config.nome}-${config.telefone}`}
+          key={`dados-${config.nome}-${config.telefone}-${config.tipoEmpresa ?? ''}`}
           config={config}
           disabled={!isOwner}
           isSaving={isSaving}

@@ -32,6 +32,7 @@ import {
 } from '@/constants/agendamentoStatus'
 import { bloqueioHorarioService } from '@/services/bloqueios/bloqueioHorarioService'
 import { useHeaderActionsDispatch } from '@/contexts/HeaderActionsContext'
+import { formatClienteNome } from '@/utils/formatClienteNome'
 
 export function AgendaPage() {
   const { user } = useAuth()
@@ -48,6 +49,7 @@ export function AgendaPage() {
     createAgendamento,
     updateAgendamento,
     cancelAgendamento,
+    deleteAgendamento,
     reload: reloadAgendamentos,
   } = useAgendamentos(empresaId)
 
@@ -88,6 +90,8 @@ export function AgendaPage() {
     servicoIds: string[]
     clienteNome: string
   } | null>(null)
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   const isDesktop = useMediaQuery('(min-width: 1024px)')
   const { setActions, clearActions } = useHeaderActionsDispatch()
@@ -246,8 +250,10 @@ export function AgendaPage() {
     handleCloseForm()
 
     if (justFinalized) {
-      const clienteNome =
-        clientes.find((c) => c.id === data.clienteId)?.nome ?? 'este cliente'
+      const cliente = clientes.find((c) => c.id === data.clienteId)
+      const clienteNome = cliente
+        ? formatClienteNome(cliente.nome, cliente.tipoCliente)
+        : 'este cliente'
       setRemarcarPrompt({
         clienteId: data.clienteId,
         barbeiroId: data.barbeiroId,
@@ -283,6 +289,23 @@ export function AgendaPage() {
     if (editingAgendamento) {
       await cancelAgendamento(editingAgendamento.id)
       handleCloseForm()
+    }
+  }
+
+  function handleRequestDeleteAgendamento() {
+    setDeleteConfirmOpen(true)
+  }
+
+  async function handleConfirmDeleteAgendamento() {
+    if (!editingAgendamento) return
+
+    setIsDeleting(true)
+    try {
+      await deleteAgendamento(editingAgendamento.id)
+      setDeleteConfirmOpen(false)
+      handleCloseForm()
+    } finally {
+      setIsDeleting(false)
     }
   }
 
@@ -459,6 +482,7 @@ export function AgendaPage() {
         onClose={handleCloseForm}
         onSubmit={handleSubmit}
         onCancelAgendamento={handleCancelAgendamento}
+        onDeleteAgendamento={handleRequestDeleteAgendamento}
         agendamento={editingAgendamento}
         prefilled={prefilled}
         agendamentos={todosAgendamentos}
@@ -499,6 +523,18 @@ export function AgendaPage() {
         confirmLabel="Sim, remarcar"
         cancelLabel="Não"
         confirmVariant="primary"
+      />
+
+      <ConfirmDialog
+        open={deleteConfirmOpen}
+        onClose={() => setDeleteConfirmOpen(false)}
+        onConfirm={handleConfirmDeleteAgendamento}
+        title="Excluir agendamento"
+        description="Esta ação remove o agendamento de forma permanente. Se houver lançamentos financeiros ligados a ele, eles também serão excluídos."
+        confirmLabel="Excluir"
+        cancelLabel="Voltar"
+        confirmVariant="danger"
+        isLoading={isDeleting}
       />
 
       <AgendamentoMoveModal

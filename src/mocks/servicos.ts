@@ -7,6 +7,7 @@ export const mockServicos: Servico[] = [
     nome: 'Consulta inicial',
     valor: 45,
     duracaoMinutos: 30,
+    ativo: true,
     barbeirosDisponiveis: ['bar-001', 'bar-002'],
   },
   {
@@ -15,6 +16,7 @@ export const mockServicos: Servico[] = [
     nome: 'Atendimento padrão',
     valor: 35,
     duracaoMinutos: 25,
+    ativo: true,
     barbeirosDisponiveis: ['bar-001', 'bar-003'],
   },
   {
@@ -23,6 +25,7 @@ export const mockServicos: Servico[] = [
     nome: 'Pacote completo',
     valor: 70,
     duracaoMinutos: 50,
+    ativo: true,
     barbeirosDisponiveis: ['bar-001', 'bar-002', 'bar-003'],
   },
   {
@@ -31,6 +34,7 @@ export const mockServicos: Servico[] = [
     nome: 'Sessão avançada',
     valor: 55,
     duracaoMinutos: 40,
+    ativo: true,
     barbeirosDisponiveis: ['bar-004', 'bar-005'],
   },
   {
@@ -39,6 +43,7 @@ export const mockServicos: Servico[] = [
     nome: 'Retorno',
     valor: 40,
     duracaoMinutos: 30,
+    ativo: true,
     barbeirosDisponiveis: ['bar-004'],
   },
   {
@@ -47,6 +52,7 @@ export const mockServicos: Servico[] = [
     nome: 'Tratamento especializado',
     valor: 80,
     duracaoMinutos: 60,
+    ativo: true,
     barbeirosDisponiveis: ['bar-006'],
   },
 ]

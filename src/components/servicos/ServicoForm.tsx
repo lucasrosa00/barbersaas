@@ -14,6 +14,7 @@ const servicoSchema = z.object({
     .number()
     .int('Duração deve ser um número inteiro')
     .min(5, 'Duração mínima de 5 minutos'),
+  ativo: z.boolean(),
   barbeirosDisponiveis: z
     .array(z.string())
     .min(1, labels.professional.selectAtLeastOne),
@@ -50,12 +51,15 @@ export function ServicoForm({
       nome: defaultValues?.nome ?? '',
       valor: defaultValues?.valor ?? 0,
       duracaoMinutos: defaultValues?.duracaoMinutos ?? 30,
+      ativo: defaultValues?.ativo ?? true,
       barbeirosDisponiveis: defaultValues?.barbeirosDisponiveis ?? [],
     },
   })
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <input type="hidden" {...register('ativo')} />
+
       <Input
         label="Nome"
         placeholder={labels.service.namePlaceholder}

@@ -1,3 +1,4 @@
+import { Trash2 } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal'
 import { AgendamentoForm } from '@/components/agenda/AgendamentoForm'
 import { useEmpresaConfig } from '@/hooks/useEmpresaConfig'
@@ -13,6 +14,7 @@ interface AgendamentoFormModalProps {
   onClose: () => void
   onSubmit: (data: AgendamentoFormData) => void | Promise<void>
   onCancelAgendamento?: () => void
+  onDeleteAgendamento?: () => void
   agendamento?: AgendamentoEnriquecido
   prefilled?: Partial<AgendamentoFormData>
   agendamentos: AgendamentoEnriquecido[]
@@ -30,6 +32,7 @@ export function AgendamentoFormModal({
   onClose,
   onSubmit,
   onCancelAgendamento,
+  onDeleteAgendamento,
   agendamento,
   prefilled,
   agendamentos,
@@ -57,6 +60,18 @@ export function AgendamentoFormModal({
       open={open}
       onClose={onClose}
       title={isEditing ? 'Editar Agendamento' : 'Novo Agendamento'}
+      headerActions={
+        isEditing && onDeleteAgendamento ? (
+          <button
+            type="button"
+            onClick={onDeleteAgendamento}
+            className="rounded-lg p-1.5 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
+            aria-label="Excluir agendamento"
+          >
+            <Trash2 className="h-5 w-5" />
+          </button>
+        ) : undefined
+      }
     >
       <AgendamentoForm
         key={resolvedFormKey}

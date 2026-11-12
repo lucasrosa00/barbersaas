@@ -10,6 +10,7 @@ import type { ListaEsperaFormData } from '@/types/listaEspera'
 import type { Cliente } from '@/types/cliente'
 import type { Barbeiro } from '@/types/barbeiro'
 import type { Servico } from '@/types/servico'
+import { formatClienteNome } from '@/utils/formatClienteNome'
 import { toISODate } from '@/utils/timeSlots'
 
 const schema = z.object({
@@ -54,7 +55,10 @@ export function ListaEsperaForm({
       <Select
         label="Cliente"
         placeholder="Selecione o cliente"
-        options={clientes.map((c) => ({ value: c.id, label: c.nome }))}
+        options={clientes.map((c) => ({
+          value: c.id,
+          label: formatClienteNome(c.nome, c.tipoCliente),
+        }))}
         error={errors.clienteId?.message}
         {...register('clienteId')}
       />
