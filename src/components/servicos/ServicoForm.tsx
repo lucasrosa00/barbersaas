@@ -9,7 +9,7 @@ import type { Servico, ServicoFormData } from '@/types/servico'
 
 const servicoSchema = z.object({
   nome: z.string().min(1, 'Nome é obrigatório'),
-  valor: z.coerce.number().min(0.01, 'Valor deve ser maior que zero'),
+  valor: z.coerce.number().min(0, 'Valor não pode ser negativo'),
   duracaoMinutos: z.coerce
     .number()
     .int('Duração deve ser um número inteiro')
