@@ -13,6 +13,7 @@ export interface Barbeiro {
   percentual: number
   percentualDestinatarioId?: string
   percentualDestinatarioNome?: string
+  permitirAlterarPercentualAgendamento: boolean
 }
 
 export type BarbeiroFormData = Omit<

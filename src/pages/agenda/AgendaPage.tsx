@@ -331,6 +331,8 @@ export function AgendaPage() {
         duracaoMinutos: pendingMove.agendamento.duracaoMinutos,
         valorComDesconto: pendingMove.agendamento.valorComDesconto,
         status: pendingMove.agendamento.status,
+        metodoPagamento: pendingMove.agendamento.metodoPagamento,
+        percentualRepasse: pendingMove.agendamento.percentualRepasse,
       })
       setPendingMove(null)
     } finally {

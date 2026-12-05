@@ -42,6 +42,7 @@ export function useAguardandoPagamento(empresaId: string) {
         valorComDesconto: agendamento.valorComDesconto,
         status,
         metodoPagamento,
+        percentualRepasse: agendamento.percentualRepasse,
       })
       await load()
     },

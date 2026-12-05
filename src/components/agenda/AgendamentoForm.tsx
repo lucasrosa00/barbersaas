@@ -112,6 +112,18 @@ export function AgendamentoForm({
           ),
           status: z.enum(statusValues),
           metodoPagamento: z.enum(metodoPagamentoValues).optional(),
+          percentualRepasse: z.preprocess(
+            (value) => {
+              if (value === '' || value === undefined || value === null) return undefined
+              const parsed = Number(value)
+              return Number.isNaN(parsed) ? value : parsed
+            },
+            z
+              .number()
+              .min(0, 'A porcentagem deve ser no mínimo 0')
+              .max(100, 'A porcentagem deve ser no máximo 100')
+              .optional(),
+          ),
         })
         .superRefine((data, ctx) => {
           if (data.status === 'finalizado' && !data.metodoPagamento) {
@@ -125,6 +137,22 @@ export function AgendamentoForm({
         .superRefine((data, ctx) => {
           const barbeiro = barbeiros.find((b) => b.id === data.barbeiroId)
           if (!barbeiro) return
+
+          const podeEditarPercentual =
+            barbeiro.permitirAlterarPercentualAgendamento &&
+            barbeiro.percentual > 0 &&
+            !!barbeiro.percentualDestinatarioId
+
+          if (
+            podeEditarPercentual &&
+            (data.percentualRepasse === undefined || data.percentualRepasse === null)
+          ) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: 'Informe a porcentagem de repasse',
+              path: ['percentualRepasse'],
+            })
+          }
 
           if (
             hasConflict(
@@ -177,6 +205,7 @@ export function AgendamentoForm({
       valorComDesconto: defaultValues?.valorComDesconto ?? undefined,
       status: defaultValues?.status ?? 'agendado',
       metodoPagamento: defaultValues?.metodoPagamento,
+      percentualRepasse: defaultValues?.percentualRepasse ?? undefined,
     },
   })
 
@@ -189,6 +218,7 @@ export function AgendamentoForm({
   const metodoPagamento = watch('metodoPagamento')
   const duracaoMinutos = watch('duracaoMinutos')
   const valorComDesconto = watch('valorComDesconto')
+  const percentualRepasse = watch('percentualRepasse')
 
   const { bloqueios: bloqueiosDaData } = useBloqueiosPorData(
     user?.empresaId ?? '',
@@ -199,6 +229,42 @@ export function AgendamentoForm({
   const clienteSelecionado = clientes.find((c) => c.id === clienteId)
   const barbeiroSelecionado = barbeiros.find((b) => b.id === barbeiroId)
   const servicosSelecionados = getServicosSelecionados(servicos, servicoIds)
+  const podeEditarPercentualRepasse =
+    !!barbeiroSelecionado?.permitirAlterarPercentualAgendamento &&
+    (barbeiroSelecionado.percentual ?? 0) > 0 &&
+    !!barbeiroSelecionado.percentualDestinatarioId
+  const previousBarbeiroId = useRef(barbeiroId)
+
+  useEffect(() => {
+    if (previousBarbeiroId.current === barbeiroId) return
+    previousBarbeiroId.current = barbeiroId
+
+    if (!barbeiroSelecionado?.permitirAlterarPercentualAgendamento) {
+      setValue('percentualRepasse', undefined)
+      return
+    }
+
+    if (
+      barbeiroSelecionado.percentual > 0 &&
+      barbeiroSelecionado.percentualDestinatarioId
+    ) {
+      setValue('percentualRepasse', barbeiroSelecionado.percentual)
+    } else {
+      setValue('percentualRepasse', undefined)
+    }
+  }, [barbeiroId, barbeiroSelecionado, setValue])
+
+  useEffect(() => {
+    if (!podeEditarPercentualRepasse) return
+    if (percentualRepasse !== undefined && percentualRepasse !== null) return
+    if (!barbeiroSelecionado) return
+    setValue('percentualRepasse', barbeiroSelecionado.percentual)
+  }, [
+    podeEditarPercentualRepasse,
+    percentualRepasse,
+    barbeiroSelecionado,
+    setValue,
+  ])
 
   const servicosFiltrados = servicos.filter(
     (s) =>
@@ -586,6 +652,24 @@ export function AgendamentoForm({
             {labels.professional.noSlots}
           </p>
         )}
+
+      {podeEditarPercentualRepasse && (
+        <div className="space-y-1.5">
+          <Input
+            label="Porcentagem de repasse"
+            type="number"
+            min={0}
+            max={100}
+            step="0.01"
+            inputMode="decimal"
+            error={errors.percentualRepasse?.message}
+            {...register('percentualRepasse')}
+          />
+          <p className="text-xs text-neutral-500">
+            Destino: {barbeiroSelecionado?.percentualDestinatarioNome ?? 'profissional'}
+          </p>
+        </div>
+      )}
 
       {isEditing && (
         <Select

@@ -21,6 +21,8 @@ interface AgendamentoApiDto {
   valorComDesconto?: number | null
   metodoPagamento?: MetodoPagamento | null
   tokenConfirmacao?: string | null
+  percentualRepasse?: number | null
+  percentualDestinatarioId?: string | null
 }
 
 function mapAgendamento(dto: AgendamentoApiDto, empresaId: string): AgendamentoEnriquecido {
@@ -40,6 +42,8 @@ function mapAgendamento(dto: AgendamentoApiDto, empresaId: string): AgendamentoE
     valorComDesconto: dto.valorComDesconto ?? undefined,
     metodoPagamento: dto.metodoPagamento ?? undefined,
     tokenConfirmacao: dto.tokenConfirmacao ?? undefined,
+    percentualRepasse: dto.percentualRepasse ?? null,
+    percentualDestinatarioId: dto.percentualDestinatarioId ?? null,
   }
 }
 
@@ -54,6 +58,10 @@ function toRequestBody(data: AgendamentoFormData) {
     duracaoMinutos: data.duracaoMinutos,
     valorComDesconto: data.valorComDesconto ?? null,
     metodoPagamento: data.status === 'finalizado' ? (data.metodoPagamento ?? null) : null,
+    percentualRepasse:
+      data.percentualRepasse === undefined || data.percentualRepasse === null
+        ? null
+        : Number(data.percentualRepasse),
   }
 }
 

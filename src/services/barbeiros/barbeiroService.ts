@@ -13,6 +13,7 @@ interface BarbeiroApiDto {
   percentual: number
   percentualDestinatarioId?: string | null
   percentualDestinatarioNome?: string | null
+  permitirAlterarPercentualAgendamento?: boolean
 }
 
 function mapBarbeiro(dto: BarbeiroApiDto, empresaId: string): Barbeiro {
@@ -29,6 +30,7 @@ function mapBarbeiro(dto: BarbeiroApiDto, empresaId: string): Barbeiro {
     percentual: Number(dto.percentual ?? 0),
     percentualDestinatarioId: dto.percentualDestinatarioId ?? undefined,
     percentualDestinatarioNome: dto.percentualDestinatarioNome ?? undefined,
+    permitirAlterarPercentualAgendamento: !!dto.permitirAlterarPercentualAgendamento,
   }
 }
 
@@ -43,6 +45,8 @@ function toRequestBody(data: BarbeiroFormData) {
     ordemExibicao: data.ordemExibicao,
     percentual: data.percentual,
     percentualDestinatarioId: data.percentualDestinatarioId || null,
+    permitirAlterarPercentualAgendamento:
+      data.percentual > 0 && !!data.permitirAlterarPercentualAgendamento,
   }
 }
 

@@ -31,6 +31,7 @@ const barbeiroSchema = z
       .min(0, 'A porcentagem deve ser no mínimo 0')
       .max(100, 'A porcentagem deve ser no máximo 100'),
     percentualDestinatarioId: z.string().optional(),
+    permitirAlterarPercentualAgendamento: z.enum(['sim', 'nao']),
   })
   .refine((data) => data.horarioFim > data.horarioInicio, {
     message: 'Horário de fim deve ser posterior ao início',
@@ -77,6 +78,9 @@ function toFormValues(
     ordemExibicao: defaultOrder,
     percentual: barbeiro?.percentual ?? 0,
     percentualDestinatarioId: barbeiro?.percentualDestinatarioId ?? '',
+    permitirAlterarPercentualAgendamento: barbeiro?.permitirAlterarPercentualAgendamento
+      ? 'sim'
+      : 'nao',
   }
 }
 
@@ -95,6 +99,8 @@ function toBarbeiroFormData(values: BarbeiroFormValues): BarbeiroFormData {
     percentual: values.percentual,
     percentualDestinatarioId:
       values.percentual > 0 ? values.percentualDestinatarioId : undefined,
+    permitirAlterarPercentualAgendamento:
+      values.percentual > 0 && values.permitirAlterarPercentualAgendamento === 'sim',
   }
 }
 
@@ -276,6 +282,18 @@ export function BarbeiroForm({
         agendamentos finalizados, quem atendeu mantém a entrada integral, gera
         uma saída com a porcentagem e quem recebe gera uma entrada.
       </p>
+
+      {destinatarioObrigatorio && (
+        <Select
+          label="Permitir alterar porcentagem no agendamento"
+          options={[
+            { value: 'nao', label: 'Não' },
+            { value: 'sim', label: 'Sim' },
+          ]}
+          error={errors.permitirAlterarPercentualAgendamento?.message}
+          {...register('permitirAlterarPercentualAgendamento')}
+        />
+      )}
 
       <FormActions>
         <Button type="button" variant="secondary" onClick={onCancel} className="w-full sm:w-auto">

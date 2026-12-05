@@ -23,6 +23,8 @@ export interface Agendamento {
   status: AgendamentoStatus
   metodoPagamento?: MetodoPagamento
   tokenConfirmacao?: string
+  percentualRepasse?: number | null
+  percentualDestinatarioId?: string | null
 }
 
 export type AgendamentoFormData = Omit<Agendamento, 'id' | 'empresaId'>
