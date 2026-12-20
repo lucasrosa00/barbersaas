@@ -13,6 +13,7 @@ interface ServicoFormModalProps {
   onSubmit: (data: ServicoFormData) => void | Promise<void>
   servico?: Servico
   barbeiros: BarbeiroOption[]
+  defaultBarbeiroIds?: string[]
 }
 
 export function ServicoFormModal({
@@ -21,6 +22,7 @@ export function ServicoFormModal({
   onSubmit,
   servico,
   barbeiros,
+  defaultBarbeiroIds,
 }: ServicoFormModalProps) {
   const isEditing = !!servico
 
@@ -39,6 +41,7 @@ export function ServicoFormModal({
         key={servico?.id ?? 'new'}
         defaultValues={servico}
         barbeiros={barbeiros}
+        defaultBarbeiroIds={defaultBarbeiroIds}
         onSubmit={handleSubmit}
         onCancel={onClose}
         submitLabel={isEditing ? 'Salvar alterações' : 'Cadastrar'}

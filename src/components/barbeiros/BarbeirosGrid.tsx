@@ -4,8 +4,8 @@ import { BarbeiroCard } from '@/components/barbeiros/BarbeiroCard'
 
 interface BarbeirosGridProps {
   barbeiros: Barbeiro[]
-  onEdit: (barbeiro: Barbeiro) => void
-  onDelete: (barbeiro: Barbeiro) => void
+  onEdit?: (barbeiro: Barbeiro) => void
+  onDelete?: (barbeiro: Barbeiro) => void
 }
 
 export function BarbeirosGrid({

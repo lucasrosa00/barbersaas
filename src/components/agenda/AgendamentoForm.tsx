@@ -65,6 +65,7 @@ interface AgendamentoFormProps {
   empresaNome?: string
   enviarLinkConfirmacaoWhatsApp?: boolean
   mensagemConfirmacaoWhatsApp?: string | null
+  lockBarbeiroId?: string
 }
 
 export function AgendamentoForm({
@@ -85,6 +86,7 @@ export function AgendamentoForm({
   empresaNome,
   enviarLinkConfirmacaoWhatsApp = false,
   mensagemConfirmacaoWhatsApp = null,
+  lockBarbeiroId,
 }: AgendamentoFormProps) {
   const { user } = useAuth()
   const [clienteFormOpen, setClienteFormOpen] = useState(false)
@@ -190,7 +192,7 @@ export function AgendamentoForm({
     resolver: zodResolver(agendamentoSchema) as Resolver<AgendamentoFormData>,
     defaultValues: {
       clienteId: defaultValues?.clienteId ?? '',
-      barbeiroId: defaultValues?.barbeiroId ?? '',
+      barbeiroId: lockBarbeiroId ?? defaultValues?.barbeiroId ?? '',
       servicoIds: defaultValues?.servicoIds ?? [],
       data:
         defaultValues?.data !== undefined
@@ -423,7 +425,15 @@ export function AgendamentoForm({
 
   return (
     <>
-    <form onSubmit={handleSubmit(onSubmit)} className="min-w-0 space-y-4">
+    <form
+      onSubmit={handleSubmit((data) =>
+        onSubmit({
+          ...data,
+          barbeiroId: lockBarbeiroId ?? data.barbeiroId,
+        }),
+      )}
+      className="min-w-0 space-y-4"
+    >
       <div className="space-y-2">
         <Controller
           name="clienteId"
@@ -493,6 +503,7 @@ export function AgendamentoForm({
         placeholder={labels.professional.select}
         options={barbeiros.map((b) => ({ value: b.id, label: b.nome }))}
         error={errors.barbeiroId?.message}
+        disabled={!!lockBarbeiroId}
         {...register('barbeiroId')}
       />
 

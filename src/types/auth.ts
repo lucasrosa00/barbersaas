@@ -1,4 +1,4 @@
-export type UserRole = 'owner' | 'admin'
+export type UserRole = 'owner' | 'admin' | 'profissional'
 
 export interface Empresa {
   id: string
@@ -12,6 +12,7 @@ export interface Usuario {
   email: string
   empresaId: string
   role: UserRole
+  barbeiroId?: string | null
 }
 
 export interface AuthUser extends Usuario {

@@ -25,6 +25,7 @@ interface AgendamentoFormModalProps {
   intervaloSlots: IntervaloSlot
   formKey?: string
   onCreateCliente?: (data: ClienteFormData) => Promise<Cliente>
+  lockBarbeiroId?: string
 }
 
 export function AgendamentoFormModal({
@@ -43,6 +44,7 @@ export function AgendamentoFormModal({
   intervaloSlots,
   formKey,
   onCreateCliente,
+  lockBarbeiroId,
 }: AgendamentoFormModalProps) {
   const isEditing = !!agendamento
   const { config: empresaConfig } = useEmpresaConfig()
@@ -92,6 +94,7 @@ export function AgendamentoFormModal({
         enviarLinkConfirmacaoWhatsApp={empresaConfig?.enviarLinkConfirmacaoWhatsApp}
         mensagemConfirmacaoWhatsApp={empresaConfig?.mensagemConfirmacaoWhatsApp}
         onCreateCliente={onCreateCliente}
+        lockBarbeiroId={lockBarbeiroId}
       />
     </Modal>
   )

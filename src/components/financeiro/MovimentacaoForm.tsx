@@ -26,12 +26,14 @@ interface BarbeiroOption {
 
 interface MovimentacaoFormProps {
   barbeiros: BarbeiroOption[]
+  defaultBarbeiroId?: string
   onSubmit: (data: MovimentacaoFormData) => void | Promise<void>
   onCancel: () => void
 }
 
 export function MovimentacaoForm({
   barbeiros,
+  defaultBarbeiroId,
   onSubmit,
   onCancel,
 }: MovimentacaoFormProps) {
@@ -47,7 +49,7 @@ export function MovimentacaoForm({
       data: new Date().toISOString().split('T')[0],
       valor: 0,
       tipo: 'entrada',
-      barbeiroId: '',
+      barbeiroId: defaultBarbeiroId ?? '',
     },
   })
 

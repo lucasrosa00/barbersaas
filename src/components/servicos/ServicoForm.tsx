@@ -28,6 +28,7 @@ interface BarbeiroOption {
 interface ServicoFormProps {
   defaultValues?: Servico
   barbeiros: BarbeiroOption[]
+  defaultBarbeiroIds?: string[]
   onSubmit: (data: ServicoFormData) => void | Promise<void>
   onCancel: () => void
   submitLabel?: string
@@ -36,6 +37,7 @@ interface ServicoFormProps {
 export function ServicoForm({
   defaultValues,
   barbeiros,
+  defaultBarbeiroIds,
   onSubmit,
   onCancel,
   submitLabel = 'Salvar',
@@ -52,7 +54,8 @@ export function ServicoForm({
       valor: defaultValues?.valor ?? 0,
       duracaoMinutos: defaultValues?.duracaoMinutos ?? 30,
       ativo: defaultValues?.ativo ?? true,
-      barbeirosDisponiveis: defaultValues?.barbeirosDisponiveis ?? [],
+      barbeirosDisponiveis:
+        defaultValues?.barbeirosDisponiveis ?? defaultBarbeiroIds ?? [],
     },
   })
 

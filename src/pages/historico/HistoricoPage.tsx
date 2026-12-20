@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { HistoricoFilters } from '@/components/historico/HistoricoFilters'
 import { HistoricoTable } from '@/components/historico/HistoricoTable'
 import { Pagination } from '@/components/ui/Pagination'
@@ -6,10 +7,12 @@ import { useBarbeiros } from '@/hooks/useBarbeiros'
 import { useClientes } from '@/hooks/useClientes'
 import { useHistorico } from '@/hooks/useHistorico'
 import { formatCurrency } from '@/utils/formatCurrency'
+import { getLinkedBarbeiroId } from '@/utils/profissional'
 
 export function HistoricoPage() {
   const { user } = useAuth()
   const empresaId = user?.empresaId ?? ''
+  const linkedBarbeiroId = getLinkedBarbeiroId(user)
 
   const {
     registros,
@@ -26,6 +29,12 @@ export function HistoricoPage() {
 
   const { clientes } = useClientes(empresaId, { all: true })
   const { barbeiros } = useBarbeiros(empresaId)
+
+  useEffect(() => {
+    if (linkedBarbeiroId && filtros.barbeiroId !== linkedBarbeiroId) {
+      updateFiltro('barbeiroId', linkedBarbeiroId)
+    }
+  }, [linkedBarbeiroId, filtros.barbeiroId, updateFiltro])
 
   if (!user) return null
 
@@ -50,6 +59,7 @@ export function HistoricoPage() {
         filtros={filtros}
         clientes={clientes}
         barbeiros={barbeiros}
+        hideBarbeiroFilter={!!linkedBarbeiroId}
         onUpdate={updateFiltro}
         onLimpar={limparFiltros}
       />

@@ -4,8 +4,8 @@ import type { Barbeiro } from '@/types/barbeiro'
 
 interface BarbeiroCardProps {
   barbeiro: Barbeiro
-  onEdit: (barbeiro: Barbeiro) => void
-  onDelete: (barbeiro: Barbeiro) => void
+  onEdit?: (barbeiro: Barbeiro) => void
+  onDelete?: (barbeiro: Barbeiro) => void
 }
 
 function formatPercentual(valor: number) {
@@ -13,6 +13,8 @@ function formatPercentual(valor: number) {
 }
 
 export function BarbeiroCard({ barbeiro, onEdit, onDelete }: BarbeiroCardProps) {
+  const canManage = !!onEdit || !!onDelete
+
   return (
     <article className="flex flex-col rounded-xl border border-neutral-200 bg-white p-5 transition-colors hover:border-neutral-300">
       <div className="mb-4 flex items-start justify-between gap-3">
@@ -20,7 +22,9 @@ export function BarbeiroCard({ barbeiro, onEdit, onDelete }: BarbeiroCardProps) 
           {barbeiro.nome.charAt(0).toUpperCase()}
         </div>
 
+        {canManage && (
         <div className="flex gap-1">
+          {onEdit && (
           <button
             type="button"
             onClick={() => onEdit(barbeiro)}
@@ -29,6 +33,8 @@ export function BarbeiroCard({ barbeiro, onEdit, onDelete }: BarbeiroCardProps) 
           >
             <Pencil className="h-4 w-4" />
           </button>
+          )}
+          {onDelete && (
           <button
             type="button"
             onClick={() => onDelete(barbeiro)}
@@ -37,7 +43,9 @@ export function BarbeiroCard({ barbeiro, onEdit, onDelete }: BarbeiroCardProps) 
           >
             <Trash2 className="h-4 w-4" />
           </button>
+          )}
         </div>
+        )}
       </div>
 
       <h3 className="text-lg font-semibold text-neutral-900">{barbeiro.nome}</h3>

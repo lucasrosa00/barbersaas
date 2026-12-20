@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { ResumoCards } from '@/components/financeiro/ResumoCards'
 import { FaturamentoChart } from '@/components/financeiro/FaturamentoChart'
@@ -12,10 +12,12 @@ import { useAuth } from '@/hooks/useAuth'
 import { useBarbeiros } from '@/hooks/useBarbeiros'
 import { useFinanceiro } from '@/hooks/useFinanceiro'
 import type { Movimentacao } from '@/types/financeiro'
+import { getLinkedBarbeiroId } from '@/utils/profissional'
 
 export function FinanceiroPage() {
   const { user } = useAuth()
   const empresaId = user?.empresaId ?? ''
+  const linkedBarbeiroId = getLinkedBarbeiroId(user)
   const {
     data,
     isLoading,
@@ -28,9 +30,22 @@ export function FinanceiroPage() {
     deleteMovimentacao,
   } = useFinanceiro(empresaId)
   const { barbeiros } = useBarbeiros(empresaId)
+  const barbeirosForm = useMemo(
+    () =>
+      linkedBarbeiroId
+        ? barbeiros.filter((b) => b.id === linkedBarbeiroId)
+        : barbeiros,
+    [barbeiros, linkedBarbeiroId],
+  )
   const [formOpen, setFormOpen] = useState(false)
   const [deletingMovimentacao, setDeletingMovimentacao] = useState<Movimentacao>()
   const [isDeleting, setIsDeleting] = useState(false)
+
+  useEffect(() => {
+    if (linkedBarbeiroId && barbeiroId !== linkedBarbeiroId) {
+      setBarbeiroId(linkedBarbeiroId)
+    }
+  }, [linkedBarbeiroId, barbeiroId, setBarbeiroId])
 
   async function handleConfirmDelete() {
     if (!deletingMovimentacao) return
@@ -70,7 +85,7 @@ export function FinanceiroPage() {
         </Button>
       </div>
 
-      {barbeiros.length > 0 && (
+      {!linkedBarbeiroId && barbeiros.length > 0 && (
         <div className="w-full sm:max-w-xs">
           <Select
             label={labels.professional.one}
@@ -111,7 +126,8 @@ export function FinanceiroPage() {
         open={formOpen}
         onClose={() => setFormOpen(false)}
         onSubmit={createMovimentacao}
-        barbeiros={barbeiros}
+        barbeiros={barbeirosForm}
+        defaultBarbeiroId={linkedBarbeiroId ?? undefined}
       />
 
       <ConfirmDialog

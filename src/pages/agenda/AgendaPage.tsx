@@ -33,11 +33,13 @@ import {
 import { bloqueioHorarioService } from '@/services/bloqueios/bloqueioHorarioService'
 import { useHeaderActionsDispatch } from '@/contexts/HeaderActionsContext'
 import { formatClienteNome } from '@/utils/formatClienteNome'
+import { getLinkedBarbeiroId } from '@/utils/profissional'
 
 export function AgendaPage() {
   const { user } = useAuth()
   const location = useLocation()
   const empresaId = user?.empresaId ?? ''
+  const linkedBarbeiroId = getLinkedBarbeiroId(user)
 
   const {
     agendamentos,
@@ -53,7 +55,14 @@ export function AgendaPage() {
     reload: reloadAgendamentos,
   } = useAgendamentos(empresaId)
 
-  const { barbeiros } = useBarbeiros(empresaId)
+  const { barbeiros: allBarbeiros } = useBarbeiros(empresaId)
+  const barbeiros = useMemo(
+    () =>
+      linkedBarbeiroId
+        ? allBarbeiros.filter((b) => b.id === linkedBarbeiroId)
+        : allBarbeiros,
+    [allBarbeiros, linkedBarbeiroId],
+  )
   const { bloqueios, reload: reloadBloqueios } = useBloqueiosPorData(empresaId, selectedDate)
   const { clientes, createCliente } = useClientes(empresaId, { all: true })
   const { servicos } = useServicos(empresaId, { all: true })
@@ -140,12 +149,13 @@ export function AgendaPage() {
     const horarioInicio = prompt?.horario ?? '09:00'
     const horarioFim = addMinutes(horarioInicio, 60)
 
+    const bloqueioBarbeiroId = resolveBarbeiroId(prompt?.barbeiroId)
     setBloqueioPrefilled({
       tipo: 'pontual',
       data: selectedDate,
       horarioInicio,
       horarioFim,
-      ...(prompt?.barbeiroId ? { barbeiroId: prompt.barbeiroId } : {}),
+      ...(bloqueioBarbeiroId ? { barbeiroId: bloqueioBarbeiroId } : {}),
     })
     setBloqueioFormOpen(true)
   }
@@ -158,6 +168,11 @@ export function AgendaPage() {
   }, [location.state, setSelectedDate])
 
   useEffect(() => {
+    if (linkedBarbeiroId) {
+      setSelectedBarbeiroId(linkedBarbeiroId)
+      return
+    }
+
     if (barbeiros.length === 0) {
       setSelectedBarbeiroId('')
       return
@@ -167,13 +182,13 @@ export function AgendaPage() {
     if (!barbeiroValido) {
       setSelectedBarbeiroId(barbeiros[0].id)
     }
-  }, [barbeiros, selectedBarbeiroId])
+  }, [barbeiros, selectedBarbeiroId, linkedBarbeiroId])
 
   const barbeirosVisiveis = useMemo(() => {
-    if (isDesktop) return barbeiros
+    if (linkedBarbeiroId || isDesktop) return barbeiros
     if (!selectedBarbeiroId) return []
     return barbeiros.filter((b) => b.id === selectedBarbeiroId)
-  }, [barbeiros, isDesktop, selectedBarbeiroId])
+  }, [barbeiros, isDesktop, selectedBarbeiroId, linkedBarbeiroId])
 
   const barbeiroSelecionado = barbeiros.find((b) => b.id === selectedBarbeiroId)
 
@@ -182,25 +197,31 @@ export function AgendaPage() {
     [agendamentos],
   )
 
+  function resolveBarbeiroId(preferred?: string) {
+    return linkedBarbeiroId ?? preferred ?? ''
+  }
+
   function handleOpenCreateAgendamento() {
     setEditingAgendamento(undefined)
     setFormKey(`create-${Date.now()}`)
+    const preferredBarbeiroId =
+      linkedBarbeiroId ||
+      (!isDesktop && selectedBarbeiroId ? selectedBarbeiroId : undefined)
     setPrefilled({
       data: selectedDate,
       horario: '09:00',
       status: 'agendado',
-      ...(!isDesktop && selectedBarbeiroId
-        ? { barbeiroId: selectedBarbeiroId }
-        : {}),
+      ...(preferredBarbeiroId ? { barbeiroId: preferredBarbeiroId } : {}),
     })
     setFormOpen(true)
   }
 
   function handleSlotCreateAgendamento(barbeiroId: string, horario: string) {
     setEditingAgendamento(undefined)
-    setFormKey(`slot-${barbeiroId}-${horario}`)
+    const lockedBarbeiroId = resolveBarbeiroId(barbeiroId)
+    setFormKey(`slot-${lockedBarbeiroId}-${horario}`)
     setPrefilled({
-      barbeiroId,
+      barbeiroId: lockedBarbeiroId,
       horario,
       data: selectedDate,
       status: 'agendado',
@@ -209,11 +230,16 @@ export function AgendaPage() {
   }
 
   function handleOpenCreate() {
-    setNovoItemPrompt({})
+    setNovoItemPrompt(
+      linkedBarbeiroId ? { barbeiroId: linkedBarbeiroId } : {},
+    )
   }
 
   function handleSlotClick(barbeiroId: string, horario: string) {
-    setNovoItemPrompt({ barbeiroId, horario })
+    setNovoItemPrompt({
+      barbeiroId: resolveBarbeiroId(barbeiroId),
+      horario,
+    })
   }
 
   function handleAgendamentoClick(agendamento: AgendamentoEnriquecido) {
@@ -314,7 +340,9 @@ export function AgendaPage() {
     barbeiroId: string,
     horario: string,
   ) {
-    setPendingMove({ agendamento, barbeiroId, horario })
+    const targetBarbeiroId = resolveBarbeiroId(barbeiroId)
+    if (linkedBarbeiroId && targetBarbeiroId !== linkedBarbeiroId) return
+    setPendingMove({ agendamento, barbeiroId: targetBarbeiroId, horario })
   }
 
   async function handleConfirmMove() {
@@ -409,13 +437,18 @@ export function AgendaPage() {
           <Button
             variant="secondary"
             onClick={() => {
+              const bloqueioBarbeiroId = resolveBarbeiroId(
+                !isDesktop && selectedBarbeiroId
+                  ? selectedBarbeiroId
+                  : undefined,
+              )
               setBloqueioPrefilled({
                 tipo: 'pontual',
                 data: selectedDate,
                 horarioInicio: '09:00',
                 horarioFim: '10:00',
-                ...(!isDesktop && selectedBarbeiroId
-                  ? { barbeiroId: selectedBarbeiroId }
+                ...(bloqueioBarbeiroId
+                  ? { barbeiroId: bloqueioBarbeiroId }
                   : {}),
               })
               setBloqueioFormOpen(true)
@@ -428,7 +461,7 @@ export function AgendaPage() {
         </div>
       </div>
 
-      {!isDesktop && barbeiros.length > 0 && (
+      {!isDesktop && !linkedBarbeiroId && barbeiros.length > 0 && (
         <div className="rounded-xl border border-neutral-200 bg-white p-4 lg:hidden">
           <Select
             label={labels.professional.one}
@@ -495,6 +528,7 @@ export function AgendaPage() {
         intervaloSlots={intervaloSlots}
         formKey={formKey}
         onCreateCliente={createCliente}
+        lockBarbeiroId={linkedBarbeiroId ?? undefined}
       />
 
       <BloqueioHorarioFormModal

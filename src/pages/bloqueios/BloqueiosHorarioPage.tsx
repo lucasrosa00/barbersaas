@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { BloqueioHorarioFormModal } from '@/components/bloqueios/BloqueioHorarioFormModal'
 import { BloqueiosFilters } from '@/components/bloqueios/BloqueiosFilters'
@@ -9,10 +9,12 @@ import { useAuth } from '@/hooks/useAuth'
 import { useBarbeiros } from '@/hooks/useBarbeiros'
 import { useBloqueiosHorario } from '@/hooks/useBloqueiosHorario'
 import type { BloqueioHorario, BloqueioHorarioFormData } from '@/types/bloqueioHorario'
+import { getLinkedBarbeiroId } from '@/utils/profissional'
 
 export function BloqueiosHorarioPage() {
   const { user } = useAuth()
   const empresaId = user?.empresaId ?? ''
+  const linkedBarbeiroId = getLinkedBarbeiroId(user)
 
   const {
     bloqueios,
@@ -26,10 +28,23 @@ export function BloqueiosHorarioPage() {
   } = useBloqueiosHorario(empresaId)
 
   const { barbeiros } = useBarbeiros(empresaId)
+  const barbeirosForm = useMemo(
+    () =>
+      linkedBarbeiroId
+        ? barbeiros.filter((b) => b.id === linkedBarbeiroId)
+        : barbeiros,
+    [barbeiros, linkedBarbeiroId],
+  )
 
   const [formOpen, setFormOpen] = useState(false)
   const [editingBloqueio, setEditingBloqueio] = useState<BloqueioHorario | undefined>()
   const [deletingBloqueio, setDeletingBloqueio] = useState<BloqueioHorario | undefined>()
+
+  useEffect(() => {
+    if (linkedBarbeiroId && filtros.barbeiroId !== linkedBarbeiroId) {
+      updateFiltro('barbeiroId', linkedBarbeiroId)
+    }
+  }, [linkedBarbeiroId, filtros.barbeiroId, updateFiltro])
 
   function handleOpenCreate() {
     setEditingBloqueio(undefined)
@@ -88,6 +103,7 @@ export function BloqueiosHorarioPage() {
       <BloqueiosFilters
         filtros={filtros}
         barbeiros={barbeiros}
+        hideBarbeiroFilter={!!linkedBarbeiroId}
         onUpdate={updateFiltro}
         onLimpar={limparFiltros}
       />
@@ -108,8 +124,13 @@ export function BloqueiosHorarioPage() {
         open={formOpen}
         onClose={handleCloseForm}
         onSubmit={handleSubmit}
-        barbeiros={barbeiros}
+        barbeiros={barbeirosForm}
         bloqueio={editingBloqueio}
+        prefilled={
+          linkedBarbeiroId && !editingBloqueio
+            ? { barbeiroId: linkedBarbeiroId }
+            : undefined
+        }
       />
 
       <ConfirmDialog

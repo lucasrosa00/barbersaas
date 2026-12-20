@@ -9,6 +9,7 @@ import { Select } from '@/components/ui/Select'
 interface BloqueiosFiltersProps {
   filtros: BloqueioHorarioFiltros
   barbeiros: Barbeiro[]
+  hideBarbeiroFilter?: boolean
   onUpdate: <K extends keyof BloqueioHorarioFiltros>(
     key: K,
     value: BloqueioHorarioFiltros[K],
@@ -19,10 +20,12 @@ interface BloqueiosFiltersProps {
 export function BloqueiosFilters({
   filtros,
   barbeiros,
+  hideBarbeiroFilter = false,
   onUpdate,
   onLimpar,
 }: BloqueiosFiltersProps) {
-  const temFiltrosAtivos = filtros.barbeiroId || filtros.tipo
+  const temFiltrosAtivos =
+    (!hideBarbeiroFilter && filtros.barbeiroId) || filtros.tipo
 
   return (
     <div className="rounded-xl border border-neutral-200 bg-white p-4">
@@ -32,6 +35,7 @@ export function BloqueiosFilters({
       </div>
 
       <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+        {!hideBarbeiroFilter && (
         <Select
           label={labels.professional.one}
           value={filtros.barbeiroId}
@@ -41,6 +45,7 @@ export function BloqueiosFilters({
             ...barbeiros.map((b) => ({ value: b.id, label: b.nome })),
           ]}
         />
+        )}
 
         <Select
           label="Tipo de bloqueio"

@@ -6,6 +6,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { Button } from '@/components/ui/Button'
 import { EmpresaLogo } from '@/components/ui/EmpresaLogo'
 import { labels } from '@/constants/terminology'
+import { isProfissional } from '@/utils/profissional'
 
 interface SidebarProps {
   onLogout: () => void
@@ -57,7 +58,9 @@ export function Sidebar({
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto p-3 lg:p-4">
-        {navItems.map(({ label, path, icon: Icon }) => {
+        {navItems
+          .filter((item) => !(isProfissional(user) && item.path === '/configuracoes'))
+          .map(({ label, path, icon: Icon }) => {
           const isActive = pathname === path
 
           return (

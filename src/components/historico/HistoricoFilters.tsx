@@ -12,6 +12,7 @@ interface HistoricoFiltersProps {
   filtros: HistoricoFiltros
   clientes: Cliente[]
   barbeiros: Barbeiro[]
+  hideBarbeiroFilter?: boolean
   onUpdate: <K extends keyof HistoricoFiltros>(
     key: K,
     value: HistoricoFiltros[K],
@@ -23,12 +24,13 @@ export function HistoricoFilters({
   filtros,
   clientes,
   barbeiros,
+  hideBarbeiroFilter = false,
   onUpdate,
   onLimpar,
 }: HistoricoFiltersProps) {
   const temFiltrosAtivos =
     filtros.clienteId ||
-    filtros.barbeiroId ||
+    (!hideBarbeiroFilter && filtros.barbeiroId) ||
     filtros.dataInicio ||
     filtros.dataFim
 
@@ -53,6 +55,7 @@ export function HistoricoFilters({
           ]}
         />
 
+        {!hideBarbeiroFilter && (
         <Select
           label={labels.professional.one}
           value={filtros.barbeiroId}
@@ -62,6 +65,7 @@ export function HistoricoFilters({
             ...barbeiros.map((b) => ({ value: b.id, label: b.nome })),
           ]}
         />
+        )}
 
         <DatePickerField
           label="Data início"

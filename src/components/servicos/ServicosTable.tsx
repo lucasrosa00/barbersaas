@@ -8,7 +8,7 @@ interface ServicosTableProps {
   servicos: Servico[]
   onEdit: (servico: Servico) => void
   onToggleAtivo: (servico: Servico) => void
-  onDelete: (servico: Servico) => void
+  onDelete?: (servico: Servico) => void
 }
 
 function ActionButtons({
@@ -20,7 +20,7 @@ function ActionButtons({
   servico: Servico
   onEdit: (servico: Servico) => void
   onToggleAtivo: (servico: Servico) => void
-  onDelete: (servico: Servico) => void
+  onDelete?: (servico: Servico) => void
 }) {
   return (
     <>
@@ -45,6 +45,7 @@ function ActionButtons({
           <Power className="h-4 w-4" />
         )}
       </button>
+      {onDelete && (
       <button
         type="button"
         onClick={() => onDelete(servico)}
@@ -53,6 +54,7 @@ function ActionButtons({
       >
         <Trash2 className="h-4 w-4" />
       </button>
+      )}
     </>
   )
 }

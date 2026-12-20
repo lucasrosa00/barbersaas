@@ -12,9 +12,12 @@ import { useBarbeiros } from '@/hooks/useBarbeiros'
 import { useServicos } from '@/hooks/useServicos'
 import { ApiError } from '@/services/api/client'
 import type { Servico, ServicoFormData } from '@/types/servico'
+import { getLinkedBarbeiroId, isProfissional } from '@/utils/profissional'
 
 export function ServicosPage() {
   const { user } = useAuth()
+  const linkedBarbeiroId = getLinkedBarbeiroId(user)
+  const canDelete = !isProfissional(user)
   const {
     servicos,
     total,
@@ -32,10 +35,11 @@ export function ServicosPage() {
 
   const { barbeiros } = useBarbeiros(user?.empresaId ?? '')
 
-  const barbeiroOptions = useMemo(
-    () => barbeiros.map(({ id, nome }) => ({ id, nome })),
-    [barbeiros],
-  )
+  const barbeiroOptions = useMemo(() => {
+    const options = barbeiros.map(({ id, nome }) => ({ id, nome }))
+    if (!linkedBarbeiroId) return options
+    return options.filter((b) => b.id === linkedBarbeiroId)
+  }, [barbeiros, linkedBarbeiroId])
 
   const [formOpen, setFormOpen] = useState(false)
   const [editingServico, setEditingServico] = useState<Servico | undefined>()
@@ -65,10 +69,14 @@ export function ServicosPage() {
   }
 
   async function handleSubmit(data: ServicoFormData) {
+    const payload: ServicoFormData = linkedBarbeiroId
+      ? { ...data, barbeirosDisponiveis: [linkedBarbeiroId] }
+      : data
+
     if (editingServico) {
-      await updateServico(editingServico.id, data)
+      await updateServico(editingServico.id, payload)
     } else {
-      await createServico(data)
+      await createServico(payload)
     }
   }
 
@@ -148,7 +156,7 @@ export function ServicosPage() {
             servicos={servicos}
             onEdit={handleOpenEdit}
             onToggleAtivo={setTogglingServico}
-            onDelete={setDeletingServico}
+            onDelete={canDelete ? setDeletingServico : undefined}
           />
           <Pagination
             page={page}
@@ -165,6 +173,7 @@ export function ServicosPage() {
         onSubmit={handleSubmit}
         servico={editingServico}
         barbeiros={barbeiroOptions}
+        defaultBarbeiroIds={linkedBarbeiroId ? [linkedBarbeiroId] : undefined}
       />
 
       <ConfirmDialog

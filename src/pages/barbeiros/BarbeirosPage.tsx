@@ -9,9 +9,11 @@ import { useAuth } from '@/hooks/useAuth'
 import { useBarbeiros } from '@/hooks/useBarbeiros'
 import { labels } from '@/constants/terminology'
 import type { Barbeiro, BarbeiroFormData } from '@/types/barbeiro'
+import { isProfissional } from '@/utils/profissional'
 
 export function BarbeirosPage() {
   const { user } = useAuth()
+  const readOnly = isProfissional(user)
   const {
     barbeiros,
     allBarbeiros,
@@ -28,11 +30,13 @@ export function BarbeirosPage() {
   const [deletingBarbeiro, setDeletingBarbeiro] = useState<Barbeiro | undefined>()
 
   function handleOpenCreate() {
+    if (readOnly) return
     setEditingBarbeiro(undefined)
     setFormOpen(true)
   }
 
   function handleOpenEdit(barbeiro: Barbeiro) {
+    if (readOnly) return
     setEditingBarbeiro(barbeiro)
     setFormOpen(true)
   }
@@ -71,25 +75,34 @@ export function BarbeirosPage() {
           </p>
         </div>
 
-        <div className="grid w-full grid-cols-1 gap-3 sm:min-w-0 sm:flex-1 sm:grid-cols-[minmax(0,1fr)_minmax(10rem,14rem)] sm:items-center">
+        <div
+          className={`grid w-full grid-cols-1 gap-3 sm:min-w-0 sm:flex-1 sm:items-center ${
+            readOnly
+              ? 'sm:grid-cols-1'
+              : 'sm:grid-cols-[minmax(0,1fr)_minmax(10rem,14rem)]'
+          }`}
+        >
           <SearchInput
             value={search}
             onChange={setSearch}
             placeholder="Buscar por nome..."
           />
-          <Button onClick={handleOpenCreate} className="w-full">
-            <Plus className="h-4 w-4" />
-            {labels.professional.new}
-          </Button>
+          {!readOnly && (
+            <Button onClick={handleOpenCreate} className="w-full">
+              <Plus className="h-4 w-4" />
+              {labels.professional.new}
+            </Button>
+          )}
         </div>
       </div>
 
       <BarbeirosGrid
         barbeiros={barbeiros}
-        onEdit={handleOpenEdit}
-        onDelete={setDeletingBarbeiro}
+        onEdit={readOnly ? undefined : handleOpenEdit}
+        onDelete={readOnly ? undefined : setDeletingBarbeiro}
       />
 
+      {!readOnly && (
       <BarbeiroFormModal
         open={formOpen}
         onClose={handleCloseForm}
@@ -98,6 +111,7 @@ export function BarbeirosPage() {
         profissionais={allBarbeiros}
         totalBarbeiros={total}
       />
+      )}
 
       <ConfirmDialog
         open={!!deletingBarbeiro}

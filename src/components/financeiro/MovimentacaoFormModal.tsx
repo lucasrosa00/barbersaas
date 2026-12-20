@@ -14,6 +14,7 @@ interface MovimentacaoFormModalProps {
   onClose: () => void
   onSubmit: (data: MovimentacaoFormData) => void | Promise<void>
   barbeiros: BarbeiroOption[]
+  defaultBarbeiroId?: string
 }
 
 export function MovimentacaoFormModal({
@@ -21,6 +22,7 @@ export function MovimentacaoFormModal({
   onClose,
   onSubmit,
   barbeiros,
+  defaultBarbeiroId,
 }: MovimentacaoFormModalProps) {
   const [error, setError] = useState<string | null>(null)
 
@@ -48,6 +50,7 @@ export function MovimentacaoFormModal({
       <MovimentacaoForm
         key={open ? 'open' : 'closed'}
         barbeiros={barbeiros}
+        defaultBarbeiroId={defaultBarbeiroId}
         onSubmit={handleSubmit}
         onCancel={onClose}
       />
