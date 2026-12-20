@@ -11,11 +11,12 @@ export interface BloqueioHorario {
   horarioInicio: string
   horarioFim: string
   motivo: string
+  createdAt?: string
 }
 
 export type BloqueioHorarioFormData = Omit<
   BloqueioHorario,
-  'id' | 'barbeiroNome'
+  'id' | 'barbeiroNome' | 'createdAt'
 >
 
 export interface BloqueioHorarioFiltros {

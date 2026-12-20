@@ -6,6 +6,7 @@ import { AgendamentoFormModal } from '@/components/agenda/AgendamentoFormModal'
 import { AgendamentoMoveModal } from '@/components/agenda/AgendamentoMoveModal'
 import { NovoItemAgendaDialog } from '@/components/agenda/NovoItemAgendaDialog'
 import { BloqueioHorarioFormModal } from '@/components/bloqueios/BloqueioHorarioFormModal'
+import { BloqueioDetalheModal } from '@/components/agenda/BloqueioDetalheModal'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { Button } from '@/components/ui/Button'
 import { DatePickerField } from '@/components/ui/DatePickerField'
@@ -22,7 +23,7 @@ import type {
   AgendamentoEnriquecido,
   AgendamentoFormData,
 } from '@/types/agendamento'
-import type { BloqueioHorarioFormData } from '@/types/bloqueioHorario'
+import type { BloqueioHorario, BloqueioHorarioFormData } from '@/types/bloqueioHorario'
 import { labels } from '@/constants/terminology'
 import { formatDateBR, formatWeekdayLong, isToday } from '@/utils/formatDate'
 import { addDays, minutesToTime, timeToMinutes } from '@/utils/timeSlots'
@@ -101,6 +102,11 @@ export function AgendaPage() {
   } | null>(null)
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [selectedBloqueio, setSelectedBloqueio] = useState<BloqueioHorario | null>(
+    null,
+  )
+  const [cancelBloqueioConfirmOpen, setCancelBloqueioConfirmOpen] = useState(false)
+  const [isCancelingBloqueio, setIsCancelingBloqueio] = useState(false)
 
   const isDesktop = useMediaQuery('(min-width: 1024px)')
   const { setActions, clearActions } = useHeaderActionsDispatch()
@@ -195,6 +201,11 @@ export function AgendaPage() {
   const agendamentosAtivos = useMemo(
     () => agendamentos.filter((a) => a.status !== 'cancelado'),
     [agendamentos],
+  )
+
+  const datasComAgendamento = useMemo(
+    () => [...new Set(todosAgendamentos.map((a) => a.data))],
+    [todosAgendamentos],
   )
 
   function resolveBarbeiroId(preferred?: string) {
@@ -292,6 +303,34 @@ export function AgendaPage() {
   async function handleSubmitBloqueio(data: BloqueioHorarioFormData) {
     await bloqueioHorarioService.create(data)
     await reloadBloqueios()
+  }
+
+  function handleBloqueioClick(bloqueio: BloqueioHorario) {
+    setSelectedBloqueio(bloqueio)
+  }
+
+  function handleCloseBloqueioDetalhe() {
+    if (isCancelingBloqueio) return
+    setSelectedBloqueio(null)
+    setCancelBloqueioConfirmOpen(false)
+  }
+
+  function handleRequestCancelBloqueio() {
+    setCancelBloqueioConfirmOpen(true)
+  }
+
+  async function handleConfirmCancelBloqueio() {
+    if (!selectedBloqueio) return
+
+    setIsCancelingBloqueio(true)
+    try {
+      await bloqueioHorarioService.delete(selectedBloqueio.id)
+      await reloadBloqueios()
+      setCancelBloqueioConfirmOpen(false)
+      setSelectedBloqueio(null)
+    } finally {
+      setIsCancelingBloqueio(false)
+    }
   }
 
   function handleConfirmRemarcar() {
@@ -426,6 +465,7 @@ export function AgendaPage() {
             value={selectedDate}
             onChange={setSelectedDate}
             autoWidthDesktop
+            markedDates={datasComAgendamento}
           />
         </div>
 
@@ -508,6 +548,7 @@ export function AgendaPage() {
           agendaFim={agendaFim}
           onSlotClick={handleSlotClick}
           onAgendamentoClick={handleAgendamentoClick}
+          onBloqueioClick={handleBloqueioClick}
           onAgendamentoMove={handleAgendamentoMove}
         />
       )}
@@ -537,6 +578,31 @@ export function AgendaPage() {
         onSubmit={handleSubmitBloqueio}
         barbeiros={barbeiros}
         prefilled={bloqueioPrefilled}
+      />
+
+      <BloqueioDetalheModal
+        open={!!selectedBloqueio && !cancelBloqueioConfirmOpen}
+        bloqueio={selectedBloqueio}
+        onClose={handleCloseBloqueioDetalhe}
+        onCancelBloqueio={handleRequestCancelBloqueio}
+      />
+
+      <ConfirmDialog
+        open={cancelBloqueioConfirmOpen}
+        onClose={() => {
+          if (!isCancelingBloqueio) setCancelBloqueioConfirmOpen(false)
+        }}
+        onConfirm={handleConfirmCancelBloqueio}
+        title="Cancelar bloqueio"
+        description={
+          selectedBloqueio?.tipo === 'fixo'
+            ? `Tem certeza que deseja cancelar o bloqueio "${selectedBloqueio.motivo}"? Ele deixará de valer em todas as semanas.`
+            : `Tem certeza que deseja cancelar o bloqueio "${selectedBloqueio?.motivo}"?`
+        }
+        confirmLabel="Cancelar bloqueio"
+        cancelLabel="Voltar"
+        confirmVariant="danger"
+        isLoading={isCancelingBloqueio}
       />
 
       <NovoItemAgendaDialog

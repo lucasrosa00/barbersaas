@@ -5,6 +5,7 @@ import { BloqueiosFilters } from '@/components/bloqueios/BloqueiosFilters'
 import { BloqueiosList } from '@/components/bloqueios/BloqueiosList'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { Pagination } from '@/components/ui/Pagination'
 import { useAuth } from '@/hooks/useAuth'
 import { useBarbeiros } from '@/hooks/useBarbeiros'
 import { useBloqueiosHorario } from '@/hooks/useBloqueiosHorario'
@@ -18,6 +19,10 @@ export function BloqueiosHorarioPage() {
 
   const {
     bloqueios,
+    total,
+    page,
+    pageSize,
+    setPage,
     filtros,
     isLoading,
     createBloqueio,
@@ -78,8 +83,6 @@ export function BloqueiosHorarioPage() {
 
   if (!user) return null
 
-  const total = bloqueios.length
-
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -113,11 +116,20 @@ export function BloqueiosHorarioPage() {
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-neutral-900 border-t-transparent" />
         </div>
       ) : (
-        <BloqueiosList
-          bloqueios={bloqueios}
-          onEdit={handleOpenEdit}
-          onDelete={setDeletingBloqueio}
-        />
+        <div>
+          <BloqueiosList
+            bloqueios={bloqueios}
+            onEdit={handleOpenEdit}
+            onDelete={setDeletingBloqueio}
+          />
+          <Pagination
+            page={page}
+            pageSize={pageSize}
+            total={total}
+            onPageChange={setPage}
+            className="mt-3 rounded-xl border border-neutral-200 md:mt-0 md:rounded-none md:rounded-b-xl"
+          />
+        </div>
       )}
 
       <BloqueioHorarioFormModal

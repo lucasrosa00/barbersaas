@@ -50,6 +50,7 @@ interface AgendaGridProps {
   agendaFim?: string
   onSlotClick: (barbeiroId: string, horario: string) => void
   onAgendamentoClick: (agendamento: AgendamentoEnriquecido) => void
+  onBloqueioClick?: (bloqueio: BloqueioHorario) => void
   onAgendamentoMove: (
     agendamento: AgendamentoEnriquecido,
     barbeiroId: string,
@@ -68,6 +69,7 @@ export function AgendaGrid({
   agendaFim,
   onSlotClick,
   onAgendamentoClick,
+  onBloqueioClick,
   onAgendamentoMove,
 }: AgendaGridProps) {
   const { inicio: gridInicio, fim: gridFim } = useMemo(
@@ -428,7 +430,9 @@ export function AgendaGrid({
                     return (
                       <div
                         key={bloqueio.id}
-                        className="pointer-events-none absolute px-0.5"
+                        role="button"
+                        tabIndex={0}
+                        className="absolute cursor-pointer px-0.5"
                         style={{
                           top: getTopFromHorario(bloqueio.horarioInicio, gridInicio),
                           height: getHeightFromDuracao(duracao),
@@ -436,6 +440,14 @@ export function AgendaGrid({
                           right: 0,
                           zIndex: 5 + index,
                         }}
+                        onClick={() => onBloqueioClick?.(bloqueio)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            onBloqueioClick?.(bloqueio)
+                          }
+                        }}
+                        aria-label={`Ver bloqueio: ${bloqueio.motivo}`}
                       >
                         <BloqueioAgendaCard bloqueio={bloqueio} />
                       </div>

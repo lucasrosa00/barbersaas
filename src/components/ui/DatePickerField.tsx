@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { DayPicker } from 'react-day-picker'
 import { ptBR } from 'react-day-picker/locale'
@@ -25,6 +25,7 @@ interface DatePickerFieldProps {
   hideLabel?: boolean
   fromYear?: number
   toYear?: number
+  markedDates?: string[]
 }
 
 interface PopoverPosition {
@@ -59,6 +60,7 @@ export function DatePickerField({
   hideLabel = false,
   fromYear,
   toYear,
+  markedDates = [],
 }: DatePickerFieldProps) {
   const generatedId = useId()
   const fieldId = id ?? generatedId
@@ -76,6 +78,13 @@ export function DatePickerField({
   const resolvedToYear = toYear ?? currentYear + 10
 
   const selected = parseLocalISODate(value)
+  const markedDateObjects = useMemo(
+    () =>
+      markedDates
+        .map((iso) => parseLocalISODate(iso))
+        .filter((date): date is Date => !!date),
+    [markedDates],
+  )
   const desktopClass = autoWidthDesktop ? 'sm:w-auto sm:max-w-none' : ''
   const displayError = error ?? inputError ?? undefined
 
@@ -213,6 +222,8 @@ export function DatePickerField({
               startMonth={new Date(resolvedFromYear, 0)}
               endMonth={new Date(resolvedToYear, 11)}
               className="date-picker-field"
+              modifiers={{ hasAppointments: markedDateObjects }}
+              modifiersClassNames={{ hasAppointments: 'rdp-day-has-appointments' }}
             />
           </div>,
           document.body,

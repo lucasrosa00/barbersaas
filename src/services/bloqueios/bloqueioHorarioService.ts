@@ -17,6 +17,7 @@ interface BloqueioHorarioApiDto {
   horarioInicio: string
   horarioFim: string
   motivo: string
+  createdAt?: string
 }
 
 function mapBloqueio(dto: BloqueioHorarioApiDto): BloqueioHorario {
@@ -30,6 +31,7 @@ function mapBloqueio(dto: BloqueioHorarioApiDto): BloqueioHorario {
     horarioInicio: dto.horarioInicio,
     horarioFim: dto.horarioFim,
     motivo: dto.motivo,
+    createdAt: dto.createdAt,
   }
 }
 

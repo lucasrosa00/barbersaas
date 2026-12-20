@@ -100,7 +100,7 @@ export function BloqueiosList({
         ))}
       </div>
 
-      <div className="hidden overflow-hidden rounded-xl border border-neutral-200 md:block">
+      <div className="hidden overflow-hidden rounded-t-xl border border-neutral-200 md:block">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead>

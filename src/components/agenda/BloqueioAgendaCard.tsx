@@ -9,7 +9,7 @@ interface BloqueioAgendaCardProps {
 export function BloqueioAgendaCard({ bloqueio }: BloqueioAgendaCardProps) {
   return (
     <div
-      className="flex h-full flex-col justify-center rounded-md border border-amber-300/80 bg-[repeating-linear-gradient(-45deg,#fef3c7,#fef3c7_8px,#fde68a_8px,#fde68a_16px)] px-1.5 py-1 text-[10px] leading-tight text-amber-950 sm:px-2 sm:text-xs"
+      className="flex h-full cursor-pointer flex-col justify-center rounded-md border border-amber-300/80 bg-[repeating-linear-gradient(-45deg,#fef3c7,#fef3c7_8px,#fde68a_8px,#fde68a_16px)] px-1.5 py-1 text-[10px] leading-tight text-amber-950 sm:px-2 sm:text-xs"
       title={`${getTipoBloqueioLabel(bloqueio.tipo)}: ${bloqueio.motivo}`}
     >
       <div className="flex items-center gap-1 font-semibold">

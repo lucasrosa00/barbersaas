@@ -65,8 +65,22 @@
 }
 
 .date-picker-field .rdp-day_button {
+  position: relative;
   border-radius: 0.5rem;
   font-size: 0.875rem;
+}
+
+.date-picker-field .rdp-day-has-appointments .rdp-day_button::after {
+  content: '';
+  position: absolute;
+  bottom: 0.2rem;
+  left: 50%;
+  width: 0.28rem;
+  height: 0.28rem;
+  border-radius: 9999px;
+  background: #171717;
+  box-shadow: 0 0 0 1px #fff;
+  transform: translateX(-50%);
 }
 
 .date-picker-field .rdp-dropdowns {
