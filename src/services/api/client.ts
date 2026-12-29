@@ -5,12 +5,23 @@ export const TOKEN_KEY = 'barbersaas_token'
 interface RequestOptions extends RequestInit {
   /** `null` omite o header Authorization; omitir usa o token salvo. */
   token?: string | null
+  /** Usado pela gestão, que tem sessão própria e não pode encerrar a da empresa. */
+  ignoreSessionHandlers?: boolean
 }
 
+const ASSINATURA_BLOQUEADA = 'assinatura_bloqueada'
+
 let onUnauthorized: (() => void) | null = null
+let onAssinaturaBloqueada: ((whatsApp: string) => void) | null = null
 
 export function setUnauthorizedHandler(handler: (() => void) | null) {
   onUnauthorized = handler
+}
+
+export function setAssinaturaBloqueadaHandler(
+  handler: ((whatsApp: string) => void) | null,
+) {
+  onAssinaturaBloqueada = handler
 }
 
 export class ApiError extends Error {
@@ -33,7 +44,7 @@ export async function apiClient<T>(
   endpoint: string,
   options: RequestOptions = {},
 ): Promise<T> {
-  const { token, headers, ...rest } = options
+  const { token, headers, ignoreSessionHandlers = false, ...rest } = options
   const resolvedToken = token !== undefined ? token : getStoredToken()
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
@@ -47,10 +58,15 @@ export async function apiClient<T>(
 
   if (!response.ok) {
     const data = await response.json().catch(() => null)
-    const apiMessage = (data as { message?: string } | null)?.message
+    const body = data as { message?: string; code?: string; whatsApp?: string } | null
+    const apiMessage = body?.message
 
-    if (response.status === 401 && onUnauthorized) {
-      onUnauthorized()
+    if (!ignoreSessionHandlers) {
+      if (response.status === 401) {
+        onUnauthorized?.()
+      } else if (response.status === 403 && body?.code === ASSINATURA_BLOQUEADA) {
+        onAssinaturaBloqueada?.(body.whatsApp ?? '')
+      }
     }
 
     const fallbackMessage =

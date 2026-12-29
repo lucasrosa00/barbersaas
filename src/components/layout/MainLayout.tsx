@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { Header } from '@/components/layout/Header'
+import { AvisoAssinatura } from '@/components/layout/AvisoAssinatura'
 import { HeaderActionsProvider } from '@/contexts/HeaderActionsContext'
 import { useAuth } from '@/hooks/useAuth'
 
@@ -49,6 +50,7 @@ export function MainLayout() {
       <div className="lg:pl-64">
         <HeaderActionsProvider>
           <Header onMenuClick={openSidebar} />
+          <AvisoAssinatura />
 
           <main className="min-h-[calc(100dvh-3.5rem)] p-4 sm:min-h-[calc(100dvh-4rem)] sm:p-6">
             <Outlet />

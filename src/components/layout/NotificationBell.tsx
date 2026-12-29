@@ -45,6 +45,12 @@ export function NotificationBell() {
 
     setOpen(false)
 
+    if (notificacao.tipo === 'vencimento_assinatura') {
+      // O aviso com o botão de renovar fica no topo de todas as telas.
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+
     if (notificacao.agendamentoData) {
       navigate('/agenda', {
         state: { selectedDate: notificacao.agendamentoData },

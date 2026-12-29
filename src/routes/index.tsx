@@ -4,8 +4,10 @@ import { ROUTES } from '@/constants/terminology'
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute'
 import { PublicRoute } from '@/components/auth/PublicRoute'
 import { MainLayout } from '@/components/layout/MainLayout'
+import { GestaoLayout } from '@/layouts/GestaoLayout'
 import { PublicLayout } from '@/layouts/PublicLayout'
 import { AgendaPage } from '@/pages/agenda/AgendaPage'
+import { AssinaturaBloqueadaPage } from '@/pages/assinatura/AssinaturaBloqueadaPage'
 import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage'
 import { LoginPage } from '@/pages/auth/LoginPage'
 import { BloqueiosHorarioPage } from '@/pages/bloqueios/BloqueiosHorarioPage'
@@ -16,6 +18,8 @@ import { ConfiguracoesPage } from '@/pages/configuracoes/ConfiguracoesPage'
 import { ConfirmacaoPage } from '@/pages/confirmacao/ConfirmacaoPage'
 import { DashboardPage } from '@/pages/dashboard/DashboardPage'
 import { FinanceiroPage } from '@/pages/financeiro/FinanceiroPage'
+import { AssinaturasPage } from '@/pages/gestao/AssinaturasPage'
+import { GestaoLoginPage } from '@/pages/gestao/GestaoLoginPage'
 import { HistoricoPage } from '@/pages/historico/HistoricoPage'
 import { ListaEsperaPage } from '@/pages/lista-espera/ListaEsperaPage'
 import { ServicosPage } from '@/pages/servicos/ServicosPage'
@@ -25,6 +29,19 @@ export const router = createBrowserRouter(
   {
     path: '/confirmacao/:token',
     element: <ConfirmacaoPage />,
+  },
+  {
+    path: '/assinatura-bloqueada',
+    element: <AssinaturaBloqueadaPage />,
+  },
+  {
+    path: '/gestao/login',
+    element: <GestaoLoginPage />,
+  },
+  {
+    path: '/gestao',
+    element: <GestaoLayout />,
+    children: [{ index: true, element: <AssinaturasPage /> }],
   },
   {
     element: <PublicRoute />,

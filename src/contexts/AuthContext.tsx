@@ -6,10 +6,14 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { setUnauthorizedHandler } from '@/services/api/client'
+import {
+  setAssinaturaBloqueadaHandler,
+  setUnauthorizedHandler,
+} from '@/services/api/client'
 import { authService } from '@/services/auth/authService'
 import { resolveAppPath } from '@/config/app'
 import type { AuthUser, Empresa, LoginCredentials } from '@/types/auth'
+import { salvarWhatsAppRenovacao } from '@/utils/assinatura'
 
 interface AuthContextValue {
   user: AuthUser | null
@@ -56,6 +60,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
     })
 
     return () => setUnauthorizedHandler(null)
+  }, [])
+
+  useEffect(() => {
+    setAssinaturaBloqueadaHandler((whatsApp) => {
+      authService.clearSession()
+      setUser(null)
+      setToken(null)
+      salvarWhatsAppRenovacao(whatsApp)
+      window.location.href = resolveAppPath('/assinatura-bloqueada')
+    })
+
+    return () => setAssinaturaBloqueadaHandler(null)
   }, [])
 
   const login = useCallback(async (credentials: LoginCredentials) => {

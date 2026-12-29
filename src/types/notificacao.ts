@@ -1,4 +1,4 @@
-export type TipoNotificacao = 'confirmacao_presenca'
+export type TipoNotificacao = 'confirmacao_presenca' | 'vencimento_assinatura'
 
 export interface Notificacao {
   id: string
